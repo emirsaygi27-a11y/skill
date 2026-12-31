@@ -1,1 +1,22 @@
-.github/workflows/skill.yml
+name: Fabriquer Skill-Setup
+on:
+  workflow_dispatch:
+  push:
+    paths: ['application/**']
+permissions:
+  contents: write
+jobs:
+  exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+        working-directory: application
+      - run: npm run installateur
+        working-directory: application
+      - run: gh release create "v${{ github.run_number }}" application/dist/Skill-Setup.exe --title Skill --notes "Installateur Windows"
+        env:
+          GH_TOKEN: ${{ github.token }}
