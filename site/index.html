@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Skill</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,wght@1,400;1,600;1,800&display=swap" rel="stylesheet">
+<style>
+:root{--g:#12b76a;--gd:#067647;--gl:#c9f7dd;--ink:#101312;--mut:#59625e;--line:#e6ebe8;--bg:#fff}
+*{box-sizing:border-box;margin:0}
+*,*::before,*::after,::placeholder,input,textarea,select,option,button,svg text{font-style:italic!important}
+html,body{height:100%}
+body{font-family:'Nunito Sans','Segoe UI',system-ui,sans-serif;color:var(--ink);background:var(--bg);display:flex;flex-direction:column;overflow:hidden;font-size:15px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+a{color:var(--gd);cursor:pointer;text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--gd);outline-offset:2px}
+svg.i{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* vague verte au survol, fondu à la sortie */
+.w{position:relative;isolation:isolate;overflow:hidden}
+.w::before{content:"";position:absolute;z-index:-1;left:-50%;width:200%;height:240%;top:110%;border-radius:42%;background:var(--gl);opacity:0;
+ transition:opacity .55s ease, top 0s .55s;pointer-events:none}
+.w:hover::before,.w:focus-visible::before{opacity:1;top:-55%;animation:spin 3.2s linear infinite;transition:top .65s cubic-bezier(.2,.8,.3,1),opacity .15s}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+#tabs{display:flex;align-items:flex-end;gap:4px;padding:7px 8px 0;background:#f3f6f4;overflow-x:auto;flex:none}
+.tab{display:flex;align-items:center;gap:8px;min-width:120px;max-width:220px;padding:8px 8px 8px 12px;border-radius:12px 12px 0 0;cursor:pointer;animation:pop .25s ease}
+.tab.on{background:#fff;box-shadow:0 -1px 6px #0000000d}
+.tab span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tab.priv span{font-weight:800}
+.tab.grp{border-top:3px solid var(--g)}
+.x,.ib{display:grid;place-items:center;border-radius:10px;width:38px;height:38px;flex:none}
+.x{width:24px;height:24px}
+@keyframes pop{from{transform:translateY(8px);opacity:0}}
+#main{flex:1;display:flex;min-height:0;position:relative}
+#side{width:62px;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0;flex:none}
+#side>*{animation:slide .6s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(var(--n)*70ms)}
+@keyframes slide{from{transform:translateX(-60px) rotate(-25deg) scale(.5);opacity:0;filter:blur(4px)}}
+#views{flex:1;display:flex;min-width:0}
+.pane{flex:1;overflow:auto;min-width:0;display:none;position:relative;animation:fade .3s}
+.pane.on{display:block}
+.pane.split{border-left:2px solid var(--gl)}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+iframe,webview{width:100%;height:100%;border:0;display:flex}
+
+#bar{display:flex;align-items:center;gap:4px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));border-top:1px solid var(--line);flex:none}
+#addr{flex:1;min-width:60px;border:1px solid var(--line);border-radius:14px;padding:9px 16px;background:#f7faf8}
+#addr:focus{border-color:var(--g);background:#fff;outline:none;box-shadow:0 0 0 4px var(--gl)}
+
+.home{min-height:100%;display:flex;flex-direction:column;align-items:center;padding:7vh 16px 40px}
+.logo{display:flex;align-items:center;gap:14px;font-size:64px;font-weight:800;letter-spacing:-2px}
+.logo svg{width:84px;height:84px;filter:drop-shadow(0 8px 16px #12b76a55)}
+.search{position:relative;width:min(680px,100%);margin:28px 0;display:flex;align-items:center;gap:10px;padding:0 10px 0 18px;height:62px;border:1.5px solid var(--line);border-radius:20px;box-shadow:0 8px 30px #10131214;background:#fff;isolation:isolate;overflow:hidden;flex:none;transition:border-color .2s,box-shadow .2s}
+.search:focus-within{border-color:var(--g);box-shadow:0 0 0 4px var(--gl),0 10px 34px #12b76a26}
+.search input{flex:1;border:0;outline:0;background:none;font-size:19px;min-width:0}
+.search input::-webkit-calendar-picker-indicator{display:none!important}
+.search canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:760px}
+.tile{width:92px;padding:12px 4px;border-radius:18px;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px}
+.fav{width:32px;height:32px;border-radius:8px;object-fit:contain;flex:none}
+.fav.s{width:18px;height:18px}.ico{width:32px;height:32px;object-fit:contain;flex:none}.ico.s{width:18px;height:18px}
+.home{background:radial-gradient(900px 420px at 50% -80px,#dcfbea,transparent 70%)}
+.tile .fav,.tile .ico{width:52px;height:52px;padding:10px;border-radius:16px;background:#fff;box-shadow:0 4px 16px #10131218;transition:transform .3s cubic-bezier(.2,1.6,.4,1)}
+.tile:hover .fav,.tile:hover .ico{transform:translateY(-4px) scale(1.08)}
+.home .search{height:68px;border-radius:24px}
+.feed{width:min(1100px,100%);margin-top:34px}
+.feed .chips{justify-content:center}
+.news{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-top:14px}
+.story{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#fff;min-height:250px;text-align:left;box-shadow:0 6px 22px #1013120d}
+.story img.ph{width:100%;height:150px;object-fit:cover}
+.story:not(.meteo)>span{padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.story small{display:flex;align-items:center;gap:7px;color:var(--mut)}
+.story b{font-size:17px;line-height:1.35}
+.meteo{padding:20px;gap:8px;background:linear-gradient(160deg,#e3fbee,#fff)}
+.meteo strong{font-size:52px;line-height:1}
+.meteo form{display:flex;gap:6px;margin-top:auto}
+.meteo input{min-width:0;flex:1;border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+body.athome #af{visibility:hidden}
+.letter{display:grid;place-items:center;background:var(--gl);font-weight:800}
+
+.page{max-width:900px;padding:22px 20px 60px;margin:0 auto}
+.page h1{font-size:28px;margin-bottom:14px}
+.page h2{font-size:18px;margin:22px 0 8px}
+.page .search{margin:0 0 14px;height:52px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.btn{border:1px solid var(--line);border-radius:12px;padding:9px 16px;display:inline-flex;align-items:center;gap:8px;min-height:40px}
+.btn.on,.btn.main{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.on:hover,.btn.main:hover{color:var(--ink)}
+.res{padding:14px 0;border-bottom:1px solid var(--line)}
+.res .u{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut);overflow-wrap:anywhere}
+.res h3{font-size:19px;margin:4px 0}
+.res p,.mut{color:var(--mut);line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:16px;overflow:hidden;padding-bottom:6px}
+.card img,.card video{width:100%;height:170px;object-fit:cover;background:#f3f6f4;display:block;cursor:pointer}
+.card div{display:flex;gap:2px;padding:4px;justify-content:center}
+.field{display:flex;flex-direction:column;gap:5px;margin:10px 0;max-width:420px}
+.field input,.field textarea,.field select{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:#fff}
+.row{display:flex;align-items:center;gap:10px;padding:10px 8px;border-bottom:1px solid var(--line);border-radius:10px}
+.row a{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+
+.pop{position:fixed;right:8px;bottom:64px;width:min(320px,94vw);max-height:calc(100vh - 140px);overflow:auto;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 60px #0000002b;padding:6px;z-index:9;animation:up .28s cubic-bezier(.2,1.3,.4,1);transform-origin:bottom right}
+@keyframes up{from{opacity:0;transform:translateY(16px) scale(.92)}}
+.item{display:flex;align-items:center;gap:12px;width:100%;padding:9px 12px;border-radius:11px;text-align:left}
+.item small{margin-left:auto;color:var(--mut)}
+.pop hr{border:0;border-top:1px solid var(--line);margin:4px}
+.zoom{display:flex;align-items:center;gap:8px;padding:4px 12px}
+.zoom b{margin-right:auto;font-weight:400}
+#sg{position:fixed;z-index:12;background:#fffffff2;backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 60px #10131226;padding:6px;overflow:auto;transition:opacity .25s,transform .25s}
+#sg.off{opacity:0;transform:translateY(-10px);pointer-events:none}
+.sg{display:flex;align-items:center;gap:12px;width:100%;height:44px;padding:0 14px;border-radius:13px;text-align:left;white-space:nowrap;animation:sin .42s cubic-bezier(.2,1.2,.4,1) both}
+.sg b{font-weight:800}.sg .t{overflow:hidden;text-overflow:ellipsis}.sg small{margin-left:auto;color:var(--mut)}
+.sg.sel{background:var(--gl)}
+.sg.out{animation:sout .26s ease forwards;pointer-events:none}
+@keyframes sin{from{opacity:0;transform:translateX(-48px);filter:blur(5px)}}
+@keyframes sout{to{opacity:0;transform:translateX(-48px);filter:blur(5px);height:0}}
+#toast{position:fixed;left:50%;bottom:74px;translate:-50%;background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;z-index:20;opacity:0;pointer-events:none;transition:opacity .3s;max-width:90vw}
+#toast.on{opacity:1}
+/* cartes d'infos : relief qui suit la souris, vague, reflet */
+.news{perspective:1200px}
+.story{position:relative;isolation:isolate;transform-style:preserve-3d;animation:rise .7s cubic-bezier(.2,.9,.2,1) backwards;animation-delay:calc(var(--d,0)*60ms);
+ transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s cubic-bezier(.2,.9,.2,1),translate .5s cubic-bezier(.2,1.5,.4,1),box-shadow .5s,border-color .4s}
+@keyframes rise{from{opacity:0;translate:0 50px;scale:.9;filter:blur(8px)}}
+.story:hover,.story:focus-visible{translate:0 -10px;border-color:var(--g);box-shadow:0 28px 50px -12px #12b76a66;z-index:2;text-decoration:none}
+.story::before,.story::after{content:"";position:absolute;z-index:-1;left:-50%;width:200%;aspect-ratio:1;top:105%;border-radius:43%;opacity:0;pointer-events:none;transition:opacity .6s,top 0s .6s}
+.story::before{background:#c9f7dd}.story::after{background:#8fe9bd66;border-radius:39%}
+.story:hover::before,.story:hover::after,.story:focus-visible::before,.story:focus-visible::after{opacity:1;top:34%;transition:top 1s cubic-bezier(.2,.8,.2,1),opacity .2s;animation:spin 5s linear infinite}
+.story:hover::after{top:28%;animation-duration:7s;animation-direction:reverse}
+.story img.ph{transition:scale .8s cubic-bezier(.2,.8,.2,1),filter .5s}
+.story:hover img.ph{scale:1.12;filter:saturate(1.3)}
+.story .pic{display:block;overflow:hidden;position:relative;height:150px;flex:none}
+.shine{position:absolute;inset:0;border-radius:inherit;pointer-events:none;overflow:hidden;z-index:3}
+.shine::after{content:"";position:absolute;top:-20%;bottom:-20%;width:45%;left:-70%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,#ffffffb0,transparent)}
+.story:hover .shine::after{left:140%;transition:left .9s ease}
+.story>span:not(.pic):not(.shine){transition:translate .4s cubic-bezier(.2,1.5,.4,1)}
+.story:hover>span:not(.pic):not(.shine){translate:0 -3px}
+.story small .fav,.story small .ico,.story>span>.fav,.story>span>.ico{transition:scale .45s cubic-bezier(.2,2,.4,1),rotate .45s cubic-bezier(.2,2,.4,1)}
+.story:hover .fav,.story:hover .ico{scale:1.3;rotate:-10deg}
+.go{position:absolute;right:14px;bottom:14px;width:36px;height:36px;border-radius:50%;background:#101312;color:#fff;display:grid;place-items:center;opacity:0;translate:-18px 0;scale:.5;transition:.45s cubic-bezier(.2,1.7,.4,1);pointer-events:none}
+.story:hover .go{opacity:1;translate:0;scale:1}
+.meteo{animation-name:rise}
+.page:has(.serp){max-width:1100px;margin:0 0 0 4vw}
+.serp{display:grid;grid-template-columns:minmax(0,650px) minmax(0,300px);gap:60px;color:var(--ink);margin-top:14px}
+.hit{padding:14px 0}.who{display:flex;align-items:center;gap:12px}.who span{display:flex;flex-direction:column}.who small{color:var(--mut)}
+.who .fav,.who .ico{width:28px;height:28px}
+.hit h3{font-size:21px;font-weight:400;margin:8px 0}.hit h3 a{color:#1a0dab}
+.sub{display:flex;justify-content:space-between;align-items:center;width:100%;padding:13px 12px;border-bottom:1px solid var(--line);text-align:left;color:#1a0dab;font-size:17px}
+.sub b{color:var(--ink);font-size:22px}
+.rel{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);border-radius:24px;padding:11px 16px;margin-bottom:9px}
+@media(max-width:800px){.serp{grid-template-columns:1fr;gap:10px}}
+.av{width:44px;height:44px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:800;font-size:19px;flex:none}
+.av.g{background:linear-gradient(135deg,#34d98b,#067647)}
+.who2{display:flex;gap:14px;align-items:center;padding:12px}.who2 small,.line small{display:block;color:var(--mut)}
+.who2.big .av{width:76px;height:76px;font-size:32px}
+.set{display:flex;min-height:100%}.set nav{width:290px;flex:none;border-right:1px solid var(--line);padding:18px 10px}
+.set nav h1{font-size:22px;padding:0 12px 12px}.set nav .item.on{background:var(--gl);font-weight:800}
+.set .body{flex:1;padding:26px 30px;max-width:780px}.set h2{font-size:24px;margin-bottom:14px}
+.box{border:1px solid var(--line);border-radius:18px;overflow:hidden;margin:12px 0;box-shadow:0 6px 22px #1013120d}
+.line{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;padding:15px 18px;border-bottom:1px solid var(--line);text-align:left}
+.line:last-child{border:0}.line b{font-size:22px}
+.sw{appearance:none;width:46px;height:26px;border-radius:20px;background:#d5dcd8;position:relative;flex:none;cursor:pointer;transition:.3s}
+.sw::after{content:"";position:absolute;width:20px;height:20px;top:3px;left:3px;border-radius:50%;background:#fff;transition:.3s cubic-bezier(.2,1.7,.4,1)}
+.sw:checked{background:var(--g)}.sw:checked::after{left:23px}
+.big2{font-size:54px;font-weight:800}
+.alert{min-height:100%;display:grid;place-items:center;padding:20px;background:radial-gradient(700px 500px at 50% 40%,#ffe1dc,#fff 75%)}
+.card2{max-width:560px;text-align:center;background:#fff;border:1px solid #ffc9c1;border-radius:30px;padding:38px 30px;box-shadow:0 30px 80px #d92d2030;animation:up .5s cubic-bezier(.2,1.4,.4,1)}
+.card2 p{margin-top:12px;overflow-wrap:anywhere}.card2 .chips{justify-content:center;margin-top:22px}
+.shield{width:88px;height:96px;margin:0 auto 18px;display:grid;place-items:center;color:#fff;font-size:52px;font-weight:800;background:linear-gradient(150deg,#ff6b57,#c01d10);clip-path:polygon(50% 0,100% 16%,92% 72%,50% 100%,8% 72%,0 16%);animation:beat 1.6s ease-in-out infinite}
+@keyframes beat{50%{transform:scale(1.09)}}
+.btn.safe{background:var(--gd);border-color:var(--gd);color:#fff}
+#dlb{position:fixed;top:5px;right:8px;z-index:8;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--g);border-radius:12px;padding:6px 14px}
+#dlb[hidden]{display:none}
+.pop.haut{top:50px;bottom:auto;width:min(380px,94vw)}
+.dl{padding:10px 12px}.dl b,.dl small{display:block;overflow-wrap:anywhere}.dl i{display:block;height:6px;border-radius:6px;background:var(--line);margin-top:6px;overflow:hidden}.dl u{display:block;height:100%;background:var(--g);transition:width .3s}
+body.noanim *,body.noanim *::before,body.noanim *::after{animation:none!important;transition:none!important}
+body.big{zoom:1.12}body.nonews .feed,body.notiles .tiles{display:none}
+@media(max-width:760px){.set{flex-direction:column}.set nav{width:auto;border:0}}
+@media(max-width:640px){#side{display:none}.pane.split{display:none}.logo{font-size:46px}.logo svg{width:60px;height:60px}#bar .opt{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition-duration:.01ms!important}}
+@media print{#tabs,#side,#bar{display:none}body,.pane{overflow:visible;height:auto}}
+</style>
+</head>
+<body>
+<nav id="tabs" aria-label="Onglets"></nav>
+<div id="main"><aside id="side"></aside><div id="views"></div></div>
+<footer id="bar"></footer>
+<div id="toast" role="status"></div>
+<script>
+// METS ICI ton dépôt GitHub, par exemple : 'monpseudo/skill'
+const DEPOT='';
+const $=(s,r=document)=>r.querySelector(s), app=!!(window.process&&process.versions&&process.versions.electron)||/Electron/.test(navigator.userAgent);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let PID='p1';try{PID=JSON.parse(localStorage.getItem('skill.pid'))||'p1'}catch{}
+const K=k=>'skill.'+(PID!=='p1'&&/^(favs|hist|dls|cfg|espaces|points|onglets|session)$/.test(k)?PID+'.':'')+k;
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(K(k)))??d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem(K(k),JSON.stringify(v))}catch{}};
+let favs=load('favs',[]),hist=load('hist',[]),dls=load('dls',[]),user=load('session',null);
+
+const P={plus:'M12 5v14M5 12h14',x:'M6 6l12 12M18 6L6 18',back:'M15 5l-7 7 7 7',fwd:'M9 5l7 7-7 7',reload:'M20 11a8 8 0 10-2 6M20 5v6h-6',home:'M4 11l8-7 8 7M6 10v10h12V10',search:'M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4',user:'M12 4a4 4 0 100 8 4 4 0 000-8zM4 21c1-5 15-5 16 0',star:'M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z',music:'M9 18V5l11-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zM20 16a3 3 0 11-6 0 3 3 0 016 0z',puzzle:'M10 4a2 2 0 014 0v2h4v4a2 2 0 010 4v5H6v-5a2 2 0 000-4V6h4z',dots:'M5 12h.01M12 12h.01M19 12h.01',clock:'M12 4a8 8 0 100 16 8 8 0 000-16zM12 8v4l3 2',down:'M12 4v11M7 11l5 5 5-5M5 20h14',gear:'M12 9a3 3 0 100 6 3 3 0 000-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2',lock:'M6 11h12v9H6zM9 11V8a3 3 0 016 0v3',trash:'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13',print:'M7 9V4h10v5M7 17H4V9h16v8h-3M7 14h10v6H7z',split:'M4 5h16v14H4zM12 5v14',camera:'M4 8h4l2-3h4l2 3h4v11H4zM12 10a3 3 0 100 6 3 3 0 000-6z',tool:'M14 6a4 4 0 005 5l-9 9-4-4 9-9z',chat:'M4 5h16v11H10l-5 4v-4H4z',power:'M12 3v9M7 6a8 8 0 1010 0',mask:'M3 9c6-3 12-3 18 0-1 9-7 9-9 3-2 6-8 6-9-3z',group:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',window:'M4 5h16v14H4zM4 9h16',share:'M12 15V4M8 8l4-4 4 4M5 12v8h14v-8',link:'M10 14l4-4M8 12l-3 3a3.5 3.5 0 005 5l3-3M16 12l3-3a3.5 3.5 0 00-5-5l-3 3'};
+const I=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+// Logo Skill : blason à quatre facettes avec un S
+const LOGO=`<svg viewBox="0 0 100 100" aria-label="Logo Skill"><defs><clipPath id="c"><path d="M50 3L91 18 84 70 50 97 16 70 9 18z"/></clipPath></defs><g clip-path="url(#c)"><path fill="#34d98b" d="M0 0h50v50H0z"/><path fill="#12b76a" d="M50 0h50v50H50z"/><path fill="#0e9f6e" d="M0 50h50v50H0z"/><path fill="#067647" d="M50 50h50v50H50z"/></g><path d="M66 31C55 22 34 26 36 39c2 12 29 9 29 22 0 14-23 18-33 8" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/></svg>`;
+
+// Sites connus : nom, adresse, description
+const SITES=`Google|google.com|Le moteur de recherche de Google
+YouTube|youtube.com|Regarder et partager des vidéos
+TikTok|tiktok.com|Vidéos courtes
+Claude|claude.ai|L'assistant IA d'Anthropic
+Roblox|roblox.com|Jeux et créations
+Fortnite|fortnite.com|Le jeu d'Epic Games
+Epic Games|store.epicgames.com|La boutique d'Epic Games
+Discord|discord.com|Discuter en vocal et par message
+Netlify|netlify.com|Mettre un site en ligne
+Wikipédia|fr.wikipedia.org|L'encyclopédie libre
+GitHub|github.com|Héberger du code
+Instagram|instagram.com|Photos et vidéos
+Snapchat|snapchat.com|Messages et photos
+WhatsApp|web.whatsapp.com|Messagerie
+Spotify|spotify.com|Musique en ligne
+Deezer|deezer.com|Musique en ligne
+Netflix|netflix.com|Films et séries
+Twitch|twitch.tv|Directs de jeux et plus
+Amazon|amazon.fr|Boutique en ligne
+ChatGPT|chatgpt.com|Assistant IA d'OpenAI
+Gmail|mail.google.com|Messagerie de Google
+Outlook|outlook.live.com|Messagerie de Microsoft
+Microsoft|microsoft.com|Logiciels et services
+Apple|apple.com|iPhone, Mac et services
+Brave|brave.com|Navigateur Brave
+Pronote|index-education.com|Logiciel de vie scolaire
+Scratch|scratch.mit.edu|Apprendre à programmer
+Pinterest|pinterest.com|Idées en images
+X|x.com|Réseau social
+L'Équipe|lequipe.fr|Actualité sportive`.split('\n').map(l=>{const[n,h,d]=l.split('|');return{n,h,d,u:'https://'+h}});
+const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch{return''}};
+const BRAND={"google.com": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><path fill=\"#4285F4\" d=\"M500 261.8C500 403.3 403.1 504 260 504 122.8 504 12 393.2 12 256S122.8 8 260 8c66.8 0 123 24.5 166.3 64.9l-67.5 64.9c-88.3-85.2-252.5-21.2-252.5 118.2 0 86.5 69.1 156.6 153.7 156.6 98.2 0 135-70.4 140.8-106.9l-140.8 0 0-85.3 236.1 0c2.3 12.7 3.9 24.9 3.9 41.4z\"/></svg>", "youtube.com": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 576 512\"><path fill=\"#FF0000\" d=\"M549.7 124.1C543.5 100.4 524.9 81.8 501.4 75.5 458.9 64 288.1 64 288.1 64S117.3 64 74.7 75.5C51.2 81.8 32.7 100.4 26.4 124.1 15 167 15 256.4 15 256.4s0 89.4 11.4 132.3c6.3 23.6 24.8 41.5 48.3 47.8 42.6 11.5 213.4 11.5 213.4 11.5s170.8 0 213.4-11.5c23.5-6.3 42-24.2 48.3-47.8 11.4-42.9 11.4-132.3 11.4-132.3s0-89.4-11.4-132.3zM232.2 337.6l0-162.4 142.7 81.2-142.7 81.2z\"/></svg>", "tiktok.com": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 448 512\"><path fill=\"#000000\" d=\"M448.5 209.9c-44 .1-87-13.6-122.8-39.2l0 178.7c0 33.1-10.1 65.4-29 92.6s-45.6 48-76.6 59.6-64.8 13.5-96.9 5.3-60.9-25.9-82.7-50.8-35.3-56-39-88.9 2.9-66.1 18.6-95.2 40-52.7 69.6-67.7 62.9-20.5 95.7-16l0 89.9c-15-4.7-31.1-4.6-46 .4s-27.9 14.6-37 27.3-14 28.1-13.9 43.9 5.2 31 14.5 43.7 22.4 22.1 37.4 26.9 31.1 4.8 46-.1 28-14.4 37.2-27.1 14.2-28.1 14.2-43.8l0-349.4 88 0c-.1 7.4 .6 14.9 1.9 22.2 3.1 16.3 9.4 31.9 18.7 45.7s21.3 25.6 35.2 34.6c19.9 13.1 43.2 20.1 67 20.1l0 87.4z\"/></svg>", "claude.ai": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><path fill=\"#D97757\" d=\"M100.4 340.5l100.7-56.5 1.7-4.9-1.7-2.7-4.9 0-16.8-1-57.5-1.6-49.9-2.1-48.3-2.6-12.2-2.6-11.4-15 1.2-7.5 10.2-6.9 14.7 1.3c18.9 1.3 45.9 3.1 81 5.6l35.2 2.1 52.2 5.4 8.3 0 1.2-3.4-2.8-2.1-2.2-2.1-50.3-34.1-54.4-36-28.5-20.7-15.4-10.5-7.8-9.8-3.4-21.5 14-15.4 18.8 1.3 4.8 1.3 19 14.7 40.7 31.5 53.1 39.1 7.8 6.5 3.1-2.2 .4-1.6-3.5-5.8-28.9-52.2-30.8-53.1-13.7-22-3.6-13.2c-1.3-5.4-2.2-10-2.2-15.5l15.9-21.6 8.8-2.8 21.2 2.8 8.9 7.8 13.2 30.2 21.4 47.5 33.2 64.6 9.7 19.2 5.2 17.8 1.9 5.4 3.4 0 0-3.1 2.7-36.4 5-44.7 4.9-57.5 1.7-16.2 8-19.4 15.9-10.5 12.4 5.9 10.2 14.7-1.4 9.5-6.1 39.5-11.9 61.9-7.8 41.5 4.5 0 5.2-5.2 21-27.8 35.2-44.1 15.5-17.5 18.1-19.3 11.6-9.2 22 0 16.2 24.1-7.3 24.9-22.7 28.7-18.8 24.4-27 36.3-16.8 29 1.6 2.3 4-.4 60.9-13 32.9-5.9 39.3-6.7 17.8 8.3 1.9 8.4-7 17.2-42 10.4-49.2 9.8-73.3 17.3-.9 .7 1 1.3 33 3.1 14.1 .8 34.6 0 64.4 4.8 16.8 11.1 10.1 13.6-1.7 10.4-25.9 13.2c-15.5-3.7-54.4-12.9-116.6-27.7l-28-7-3.9 0 0 2.3 23.3 22.8 42.7 38.6 53.5 49.8 2.7 12.3-6.9 9.7-7.3-1-47-35.4-18.1-15.9-41.1-34.6-2.7 0 0 3.6 9.5 13.9 50 75.2 2.6 23-3.6 7.5-13 4.5-14.2-2.6-29.3-41.1-30.2-46.3-24.4-41.5-3 1.7-14.4 154.8-6.7 7.9-15.5 5.9-13-9.8-6.9-15.9 6.9-31.5 8.3-41.1 6.7-32.7 6.1-40.6 3.6-13.5-.2-.9-3 .4-30.6 42-46.5 62.9-36.8 39.4-8.8 3.5-15.3-7.9 1.4-14.1 8.5-12.6 50.9-64.8 30.7-40.2 19.8-23.2-.1-3.4-1.2 0-135.3 87.8-24.1 3.1-10.4-9.7 1.3-15.9 4.9-5.2 40.7-28-.1 .1 0 .1z\"/></svg>", "discord.com": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 576 512\"><path fill=\"#5865F2\" d=\"M492.5 69.8c-.2-.3-.4-.6-.8-.7-38.1-17.5-78.4-30-119.7-37.1-.4-.1-.8 0-1.1 .1s-.6 .4-.8 .8c-5.5 9.9-10.5 20.2-14.9 30.6-44.6-6.8-89.9-6.8-134.4 0-4.5-10.5-9.5-20.7-15.1-30.6-.2-.3-.5-.6-.8-.8s-.7-.2-1.1-.2c-41.3 7.1-81.6 19.6-119.7 37.1-.3 .1-.6 .4-.8 .7-76.2 113.8-97.1 224.9-86.9 334.5 0 .3 .1 .5 .2 .8s.3 .4 .5 .6c44.4 32.9 94 58 146.8 74.2 .4 .1 .8 .1 1.1 0s.7-.4 .9-.7c11.3-15.4 21.4-31.8 30-48.8 .1-.2 .2-.5 .2-.8s0-.5-.1-.8-.2-.5-.4-.6-.4-.3-.7-.4c-15.8-6.1-31.2-13.4-45.9-21.9-.3-.2-.5-.4-.7-.6s-.3-.6-.3-.9 0-.6 .2-.9 .3-.5 .6-.7c3.1-2.3 6.2-4.7 9.1-7.1 .3-.2 .6-.4 .9-.4s.7 0 1 .1c96.2 43.9 200.4 43.9 295.5 0 .3-.1 .7-.2 1-.2s.7 .2 .9 .4c2.9 2.4 6 4.9 9.1 7.2 .2 .2 .4 .4 .6 .7s.2 .6 .2 .9-.1 .6-.3 .9-.4 .5-.6 .6c-14.7 8.6-30 15.9-45.9 21.8-.2 .1-.5 .2-.7 .4s-.3 .4-.4 .7-.1 .5-.1 .8 .1 .5 .2 .8c8.8 17 18.8 33.3 30 48.8 .2 .3 .6 .6 .9 .7s.8 .1 1.1 0c52.9-16.2 102.6-41.3 147.1-74.2 .2-.2 .4-.4 .5-.6s.2-.5 .2-.8c12.3-126.8-20.5-236.9-86.9-334.5zm-302 267.7c-29 0-52.8-26.6-52.8-59.2s23.4-59.2 52.8-59.2c29.7 0 53.3 26.8 52.8 59.2 0 32.7-23.4 59.2-52.8 59.2zm195.4 0c-29 0-52.8-26.6-52.8-59.2s23.4-59.2 52.8-59.2c29.7 0 53.3 26.8 52.8 59.2 0 32.7-23.2 59.2-52.8 59.2z\"/></svg>", "fr.wikipedia.org": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 512\"><path fill=\"#000000\" d=\"M640 51.2l-.3 12.2c-28.1 .8-45 15.8-55.8 40.3-25 57.8-103.3 240-155.3 358.6l-13.6 0-81.9-193.1c-32.5 63.6-68.3 130-99.2 193.1-.3 .3-15 0-15-.3-46.9-109.7-96.1-218.6-143.1-328.6-11.4-26.7-49.4-70-75.6-69.7 0-3.1-.3-10-.3-14.2l161.9 0 0 13.9c-19.2 1.1-52.8 13.3-43.3 34.2 21.9 49.7 103.6 240.3 125.6 288.6 15-29.7 57.8-109.2 75.3-142.8-13.9-28.3-58.6-133.9-72.8-160-9.7-17.8-36.1-19.4-55.8-19.7l0-13.9 142.5 .3 0 13.1c-19.4 .6-38.1 7.8-29.4 26.1 18.9 40 30.6 68.1 48.1 104.7 5.6-10.8 34.7-69.4 48.1-100.8 8.9-20.6-3.9-28.6-38.6-29.4 .3-3.6 0-10.3 .3-13.6 44.4-.3 111.1-.3 123.1-.6l0 13.6C462.4 64 439.1 76 426.8 94.9L367.6 217.7c6.4 16.1 63.3 142.8 69.2 156.7L559.2 91.8c-8.6-23.1-36.4-28.1-47.2-28.3l0-13.9 127.8 1.1 .2 .5z\"/></svg>", "github.com": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><path fill=\"#181717\" d=\"M216.5 362.5c-66-8-112.5-55.5-112.5-117 0-25 9-52 24-70-6.5-16.5-5.5-51.5 2-66 20-2.5 47 8 63 22.5 19-6 39-9 63.5-9s44.5 3 62.5 8.5c15.5-14 43-24.5 63-22 7 13.5 8 48.5 1.5 65.5 16 19 24.5 44.5 24.5 70.5 0 61.5-46.5 108-113.5 116.5 17 11 28.5 35 28.5 62.5l0 52C323 491.5 335.5 500 350.5 494 441 459.5 512 369 512 257 512 115.5 397 0 255.5 0S0 115.5 0 257c0 111 70.5 203 165.5 237.5 13.5 5 26.5-4 26.5-17.5l0-40c-7 3-16 5-24 5-33 0-52.5-18-66.5-51.5-5.5-13.5-11.5-21.5-23-23-6-.5-8-3-8-6 0-6 10-10.5 20-10.5 14.5 0 27 9 40 27.5 10 14.5 20.5 21 33 21s20.5-4.5 32-16c8.5-8.5 15-16 21-21z\"/></svg>", "instagram.com": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 448 512\"><path fill=\"#E4405F\" d=\"M224.3 141a115 115 0 1 0 -.6 230 115 115 0 1 0 .6-230zm-.6 40.4a74.6 74.6 0 1 1 .6 149.2 74.6 74.6 0 1 1 -.6-149.2zm93.4-45.1a26.8 26.8 0 1 1 53.6 0 26.8 26.8 0 1 1 -53.6 0zm129.7 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM399 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z\"/></svg>", "snapchat.com": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><path fill=\"#F5B800\" d=\"M497.1 366.6c-3.4-9.2-9.8-14.1-17.1-18.2-1.4-.8-2.6-1.5-3.7-1.9-2.2-1.1-4.4-2.2-6.6-3.4-22.8-12.1-40.6-27.3-53-45.4-3.5-5.1-6.6-10.5-9.1-16.1-1.1-3-1-4.7-.2-6.3 .8-1.2 1.7-2.2 2.9-3 3.9-2.6 8-5.2 10.7-7 4.9-3.2 8.8-5.7 11.2-7.4 9.4-6.5 15.9-13.5 20-21.3 2.9-5.4 4.5-11.3 4.9-17.4s-.6-12.2-2.8-17.8c-6.2-16.3-21.6-26.4-40.3-26.4-3.9 0-7.9 .4-11.7 1.2-1 .2-2.1 .5-3.1 .7 .2-11.2-.1-22.9-1.1-34.5-3.5-40.8-17.8-62.1-32.7-79.2-9.5-10.7-20.7-19.7-33.2-26.7-22.6-12.9-48.2-19.4-76.1-19.4s-53.4 6.5-76 19.4c-12.5 7-23.7 16.1-33.3 26.8-14.9 17-29.2 38.4-32.7 79.2-1 11.6-1.2 23.4-1.1 34.5-1-.3-2-.5-3.1-.7-3.9-.8-7.8-1.2-11.7-1.2-18.7 0-34.1 10.1-40.3 26.4-2.2 5.7-3.2 11.8-2.8 17.8s2 12 4.9 17.4c4.1 7.8 10.7 14.7 20 21.3 2.5 1.7 6.4 4.2 11.2 7.4 2.6 1.7 6.5 4.2 10.3 6.7 1.3 .9 2.4 2 3.3 3.3 .8 1.6 .8 3.4-.4 6.6-2.5 5.5-5.5 10.8-8.9 15.8-12.1 17.7-29.4 32.6-51.4 44.6-11.7 6.2-23.9 10.3-29 24.3-3.9 10.5-1.3 22.5 8.5 32.6 3.6 3.8 7.8 6.9 12.4 9.4 9.6 5.3 19.8 9.3 30.3 12.1 2.2 .6 4.3 1.5 6.1 2.7 3.6 3.1 3.1 7.9 7.8 14.8 2.4 3.6 5.4 6.7 9 9.1 10 6.9 21.3 7.4 33.2 7.8 10.8 .4 23 .9 36.9 5.5 5.8 1.9 11.8 5.6 18.7 9.9 16.7 10.3 39.6 24.3 77.8 24.3s61.3-14.1 78.1-24.4c6.9-4.2 12.9-7.9 18.5-9.8 13.9-4.6 26.2-5.1 36.9-5.5 11.9-.5 23.2-.9 33.2-7.8 4.2-2.9 7.7-6.7 10.2-11.2 3.4-5.8 3.4-9.9 6.6-12.8 1.8-1.2 3.7-2.1 5.8-2.6 10.7-2.8 21-6.9 30.8-12.2 4.9-2.6 9.3-6.1 13-10.2l.1-.2c9.2-9.9 11.5-21.5 7.8-31.8zm-34 18.3c-20.7 11.5-34.5 10.2-45.3 17.1-9.1 5.9-3.7 18.5-10.3 23.1-8.1 5.6-32.2-.4-63.2 9.9-25.6 8.5-42 32.8-88 32.8s-62-24.3-88.1-32.9c-31-10.3-55.1-4.2-63.2-9.9-6.6-4.6-1.2-17.2-10.3-23.1-10.7-6.9-24.5-5.7-45.3-17.1-13.2-7.3-5.7-11.8-1.3-13.9 75.1-36.4 87.1-92.6 87.7-96.7 .6-5 1.4-9-4.2-14.1-5.4-5-29.2-19.7-35.8-24.3-10.9-7.6-15.7-15.3-12.2-24.6 2.5-6.5 8.5-8.9 14.9-8.9 2 0 4 .2 6 .7 12 2.6 23.7 8.6 30.4 10.2 .8 .2 1.6 .3 2.5 .3 3.6 0 4.9-1.8 4.6-5.9-.8-13.1-2.6-38.7-.6-62.6 2.8-32.9 13.4-49.2 26-63.6 6.1-6.9 34.5-37 88.9-37S339 74.2 345 81.1c12.6 14.4 23.2 30.7 26 63.6 2.1 23.9 .3 49.5-.6 62.6-.3 4.3 1 5.9 4.6 5.9 .8 0 1.7-.1 2.5-.3 6.7-1.6 18.4-7.6 30.4-10.2 2-.4 4-.7 6-.7 6.4 0 12.4 2.5 14.9 8.9 3.5 9.4-1.2 17-12.2 24.6-6.6 4.6-30.4 19.3-35.8 24.3-5.6 5.1-4.8 9.1-4.2 14.2 .5 4.2 12.5 60.4 87.7 96.7 4.4 2.2 11.9 6.7-1.3 14.1z\"/></svg>", "web.whatsapp.com": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 448 512\"><path fill=\"#25D366\" d=\"M380.9 97.1c-41.9-42-97.7-65.1-157-65.1-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480 117.7 449.1c32.4 17.7 68.9 27 106.1 27l.1 0c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3 18.6-68.1-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1s56.2 81.2 56.1 130.5c0 101.8-84.9 184.6-186.6 184.6zM325.1 300.5c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8s-14.3 18-17.6 21.8c-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7 .9-6.9-.5-9.7s-12.5-30.1-17.1-41.2c-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2s-9.7 1.4-14.8 6.9c-5.1 5.6-19.4 19-19.4 46.3s19.9 53.7 22.6 57.4c2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4s4.6-24.1 3.2-26.4c-1.3-2.5-5-3.9-10.5-6.6z\"/></svg>", "spotify.com": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><path fill=\"#1DB954\" d=\"M256 8a248 248 0 1 0 0 496 248 248 0 1 0 0-496zM356.7 372.9c-4.2 0-6.8-1.3-10.7-3.6-62.4-37.6-135-39.2-206.7-24.5-3.9 1-9 2.6-11.9 2.6-9.7 0-15.8-7.7-15.8-15.8 0-10.3 6.1-15.2 13.6-16.8 81.9-18.1 165.6-16.5 237 26.2 6.1 3.9 9.7 7.4 9.7 16.5s-7.1 15.4-15.2 15.4zm26.9-65.6c-5.2 0-8.7-2.3-12.3-4.2-62.5-37-155.7-51.9-238.6-29.4-4.8 1.3-7.4 2.6-11.9 2.6-10.7 0-19.4-8.7-19.4-19.4s5.2-17.8 15.5-20.7c27.8-7.8 56.2-13.6 97.8-13.6 64.9 0 127.6 16.1 177 45.5 8.1 4.8 11.3 11 11.3 19.7-.1 10.8-8.5 19.5-19.4 19.5zm31-76.2c-5.2 0-8.4-1.3-12.9-3.9-71.2-42.5-198.5-52.7-280.9-29.7-3.6 1-8.1 2.6-12.9 2.6-13.2 0-23.3-10.3-23.3-23.6 0-13.6 8.4-21.3 17.4-23.9 35.2-10.3 74.6-15.2 117.5-15.2 73 0 149.5 15.2 205.4 47.8 7.8 4.5 12.9 10.7 12.9 22.6 0 13.6-11 23.3-23.2 23.3z\"/></svg>", "deezer.com": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><path fill=\"#A238FF\" d=\"M14.8 101.1C6.6 101.1 0 127.6 0 160.3s6.6 59.2 14.8 59.2 14.8-26.5 14.8-59.2-6.6-59.2-14.8-59.2zM448.7 40.9c-7.7 0-14.5 17.1-19.4 44.1-7.7-46.7-20.2-77-34.2-77-16.8 0-31.1 42.9-38 105.4-6.6-45.4-16.8-74.2-28.3-74.2-16.1 0-29.6 56.9-34.7 136.2-9.4-40.8-23.2-66.3-38.3-66.3s-28.8 25.5-38.3 66.3c-5.1-79.3-18.6-136.2-34.7-136.2-11.5 0-21.7 28.8-28.3 74.2-6.6-62.5-21.2-105.4-37.8-105.4-14 0-26.5 30.4-34.2 77-4.8-27-11.7-44.1-19.4-44.1-14.3 0-26 59.2-26 132.1S49 305.2 63.3 305.2c5.9 0 11.5-9.9 15.8-26.8 6.9 61.7 21.2 104.1 38 104.1 13 0 24.5-25.5 32.1-65.6 5.4 76.3 18.6 130.4 34.2 130.4 9.7 0 18.6-21.4 25.3-56.4 7.9 72.2 26.3 122.7 47.7 122.7s39.5-50.5 47.7-122.7c6.6 35 15.6 56.4 25.3 56.4 15.6 0 28.8-54.1 34.2-130.4 7.7 40.1 19.4 65.6 32.1 65.6 16.6 0 30.9-42.3 38-104.1 4.3 16.8 9.7 26.8 15.8 26.8 14.3 0 26-59.2 26-132.1S463 40.9 448.7 40.9zm48.5 60.2c-8.2 0-14.8 26.5-14.8 59.2s6.6 59.2 14.8 59.2 14.8-26.5 14.8-59.2-6.6-59.2-14.8-59.2z\"/></svg>", "twitch.tv": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 448 512\"><path fill=\"#9146FF\" d=\"M359.4 103.5l-38.6 0 0 109.7 38.6 0 0-109.7zM253.2 103l-38.6 0 0 109.8 38.6 0 0-109.8zM89 0l-96.5 91.4 0 329.2 115.8 0 0 91.4 96.5-91.4 77.3 0 173.8-164.6 0-256-366.9 0zM417.3 237.8l-77.2 73.1-77.2 0-67.6 64 0-64-86.9 0 0-274.3 308.9 0 0 201.2z\"/></svg>", "amazon.fr": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 448 512\"><path fill=\"#FF9900\" d=\"M257.7 162.7c-48.7 1.8-169.5 15.5-169.5 117.5 0 109.5 138.3 114 183.5 43.2 6.5 10.2 35.4 37.5 45.3 46.8l56.8-56s-32.3-25.3-32.3-52.8l0-147.1C341.5 89 317 32 229.2 32 141.2 32 94.5 87 94.5 136.3l73.5 6.8c16.3-49.5 54.2-49.5 54.2-49.5 40.7-.1 35.5 29.8 35.5 69.1zm0 86.8c0 80-84.2 68-84.2 17.2 0-47.2 50.5-56.7 84.2-57.8l0 40.6zM393.7 413c-7.7 10-70 67-174.5 67S34.7 408.5 10.2 379c-6.8-7.7 1-11.3 5.5-8.3 73.3 44.5 187.8 117.8 372.5 30.3 7.5-3.7 13.3 2 5.5 12zm39.8 2.2c-6.5 15.8-16 26.8-21.2 31-5.5 4.5-9.5 2.7-6.5-3.8s19.3-46.5 12.7-55c-6.5-8.3-37-4.3-48-3.2-10.8 1-13 2-14-.3-2.3-5.7 21.7-15.5 37.5-17.5 15.7-1.8 41-.8 46 5.7 3.7 5.1 0 27.1-6.5 43.1z\"/></svg>", "chatgpt.com": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><path fill=\"#000000\" d=\"M196.4 185.8l0-48.6c0-4.1 1.5-7.2 5.1-9.2l97.8-56.3c13.3-7.7 29.2-11.3 45.6-11.3 61.4 0 100.4 47.6 100.4 98.3 0 3.6 0 7.7-.5 11.8L343.3 111.1c-6.1-3.6-12.3-3.6-18.4 0L196.4 185.8zM424.7 375.2l0-116.2c0-7.2-3.1-12.3-9.2-15.9L287 168.4 329 144.3c3.6-2 6.7-2 10.2 0L437 200.7c28.2 16.4 47.1 51.2 47.1 85 0 38.9-23 74.8-59.4 89.6l0 0zM166.2 272.8l-42-24.6c-3.6-2-5.1-5.1-5.1-9.2l0-112.6c0-54.8 42-96.3 98.8-96.3 21.5 0 41.5 7.2 58.4 20L175.4 108.5c-6.1 3.6-9.2 8.7-9.2 15.9l0 148.5 0 0zm90.4 52.2l-60.2-33.8 0-71.7 60.2-33.8 60.2 33.8 0 71.7-60.2 33.8zm38.7 155.7c-21.5 0-41.5-7.2-58.4-20l100.9-58.4c6.1-3.6 9.2-8.7 9.2-15.9l0-148.5 42.5 24.6c3.6 2 5.1 5.1 5.1 9.2l0 112.6c0 54.8-42.5 96.3-99.3 96.3l0 0zM173.8 366.5L76.1 310.2c-28.2-16.4-47.1-51.2-47.1-85 0-39.4 23.6-74.8 59.9-89.6l0 116.7c0 7.2 3.1 12.3 9.2 15.9l128 74.2-42 24.1c-3.6 2-6.7 2-10.2 0zm-5.6 84c-57.9 0-100.4-43.5-100.4-97.3 0-4.1 .5-8.2 1-12.3l100.9 58.4c6.1 3.6 12.3 3.6 18.4 0l128.5-74.2 0 48.6c0 4.1-1.5 7.2-5.1 9.2l-97.8 56.3c-13.3 7.7-29.2 11.3-45.6 11.3l0 0zm127 60.9c62 0 113.7-44 125.4-102.4 57.3-14.9 94.2-68.6 94.2-123.4 0-35.8-15.4-70.7-43-95.7 2.6-10.8 4.1-21.5 4.1-32.3 0-73.2-59.4-128-128-128-13.8 0-27.1 2-40.4 6.7-23-22.5-54.8-36.9-89.6-36.9-62 0-113.7 44-125.4 102.4-57.3 14.8-94.2 68.6-94.2 123.4 0 35.8 15.4 70.7 43 95.7-2.6 10.8-4.1 21.5-4.1 32.3 0 73.2 59.4 128 128 128 13.8 0 27.1-2 40.4-6.7 23 22.5 54.8 36.9 89.6 36.9z\"/></svg>", "microsoft.com": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 448 512\"><path fill=\"#00A4EF\" d=\"M0 32l214.6 0 0 214.6-214.6 0 0-214.6zm233.4 0l214.6 0 0 214.6-214.6 0 0-214.6zM0 265.4l214.6 0 0 214.6-214.6 0 0-214.6zm233.4 0l214.6 0 0 214.6-214.6 0 0-214.6z\"/></svg>", "apple.com": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 384 512\"><path fill=\"#000000\" d=\"M319.1 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7-55.8 .9-115.1 44.5-115.1 133.2 0 26.2 4.8 53.3 14.4 81.2 12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zM262.5 104.5c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z\"/></svg>", "brave.com": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 448 512\"><path fill=\"#FB542B\" d=\"M145.6 0l157 0 44.7 50.8s39.3-10.9 57.8 7.6 33.8 34.9 33.8 34.9l-12 29.5 15.3 43.7s-44.9 170.2-50.1 191c-10.4 40.9-17.4 56.8-46.9 77.5s-82.9 56.8-91.6 62.2c-1.9 1.2-3.9 2.5-5.9 3.9-7.5 5.1-15.8 10.8-23.5 10.8s-16.1-5.7-23.5-10.8c-2-1.4-4-2.8-5.9-3.9-8.7-5.5-62.1-41.5-91.6-62.2s-36.5-36.6-46.9-77.5c-5.3-20.8-50.1-191-50.1-191L21.5 122.8 9.3 93.3s15.3-16.4 33.8-34.9 57.8-7.6 57.8-7.6L145.6 0zm78.5 407.6c3.7 0 8.9-4.7 13-8.4 .6-.5 1.2-1.1 1.7-1.5 4.2-3.7 47.8-37.5 51-39.8s5.4-6.5 1.9-8.7c-2.8-1.7-10-5.5-20.3-10.8-3-1.6-6.3-3.2-9.7-5-15.4-8-34.5-14.7-37.5-14.7s-22.1 6.8-37.5 14.7c-3.5 1.8-6.7 3.5-9.7 5-10.3 5.3-17.6 9.1-20.3 10.8-3.6 2.2-1.4 6.4 1.9 8.7s46.8 36.1 51 39.8c.5 .5 1.1 1 1.7 1.5 4.1 3.7 9.3 8.4 13 8.4l-.2 0zm0-165.7c4.7 0 17.6-3 26.4-5l2-.5c7.8-1.8 7.3-6.3 6.4-13-.1-.8-.2-1.6-.3-2.4-.6-6.1-5.8-33.1-9.1-50.3-1.1-5.8-2-10.5-2.4-12.9-1.5-8.1-.6-9.4 .7-11.3 .2-.3 .5-.7 .7-1.1 1.4-2.3 16-6.2 27.9-9.5 2.5-.7 4.8-1.3 6.9-1.9 10.6-3 32.4-.6 44.2 .6 1.8 .2 3.4 .4 4.7 .5 9.6 .9 10.4 2.3 7.2 3.8-2.3 1.1-16.2 6.3-28.7 10.9-4.7 1.8-9.2 3.5-12.8 4.8-1.5 .5-3 1.1-4.5 1.7-12.5 4.6-27.2 10-28.9 19.4-1.5 8.3 5.2 19.9 11.3 30.3 1.6 2.8 3.2 5.5 4.6 8.1 6.3 11.9 6.5 13.3 6.1 18.1-.4 3.9-14.5 12.7-22.4 17.6-1.8 1.1-3.3 2.1-4.2 2.7-.8 .5-2.1 1.4-3.8 2.4-8.6 5.2-26.3 16-26.3 22.5 0 7.8 24.6 28.1 32.4 33.2s28.9 16.1 37.9 17.8 23-8.5 31.2-23.8c7.7-14.4 1.7-28.5-3.2-40l-.9-2.2c-4.5-10.6 1.9-17 6.2-21.3 .5-.5 1-1 1.4-1.4l43-45.7c1.3-1.3 2.5-2.6 3.7-3.8 5.8-5.7 10.8-10.5 10.8-22.8 0-14.9-57.5-84.5-57.5-84.5s-48.5 9.3-55.1 9.3c-5.2 0-15.3-3.5-25.8-7.1-2.7-.9-5.4-1.9-8-2.7-13-4.3-21.8-4.4-21.8-4.4s-8.7 0-21.8 4.4c-2.7 .9-5.4 1.8-8 2.7-10.5 3.6-20.6 7.1-25.8 7.1-6.5 0-55.1-9.3-55.1-9.3s-57.5 69.6-57.5 84.5c0 12.3 4.9 17.1 10.8 22.8 1.2 1.2 2.5 2.4 3.7 3.8l43.1 45.8c.4 .5 .9 .9 1.4 1.4 4.3 4.3 10.6 10.7 6.2 21.3l-.9 2.2c-4.9 11.5-11 25.6-3.2 40 8.2 15.3 22.2 25.5 31.2 23.8s30.1-12.7 37.9-17.8 32.4-25.4 32.4-33.2c0-6.5-17.7-17.3-26.3-22.5-1.7-1-3.1-1.9-3.8-2.4-.9-.6-2.4-1.5-4.2-2.7-7.9-4.9-22-13.7-22.4-17.6-.4-4.8-.3-6.2 6.1-18.1 1.3-2.5 2.9-5.3 4.6-8.1 6-10.4 12.8-22 11.3-30.3-1.7-9.4-16.4-14.8-28.9-19.4-1.6-.6-3.1-1.1-4.5-1.7-3.6-1.4-8.1-3.1-12.8-4.8l-.1 0c-12.5-4.7-26.4-9.9-28.7-10.9-3.2-1.5-2.3-2.8 7.2-3.8 1.3-.1 2.9-.3 4.7-.5 11.8-1.3 33.6-3.6 44.2-.6 2.1 .6 4.4 1.2 6.9 1.9 11.9 3.2 26.5 7.2 27.9 9.5 .2 .4 .5 .7 .7 1.1 1.3 1.9 2.2 3.2 .7 11.3-.4 2.4-1.3 7.1-2.4 12.9-3.3 17.2-8.5 44.2-9.1 50.3-.1 .8-.2 1.7-.3 2.4-.8 6.7-1.4 11.2 6.4 13l2 .5c8.8 2 21.8 5 26.4 5l0-.1z\"/></svg>", "pinterest.com": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\"><path fill=\"#E60023\" d=\"M504 256c0 137-111 248-248 248-25.6 0-50.2-3.9-73.4-11.1 10.1-16.5 25.2-43.5 30.8-65 3-11.6 15.4-59 15.4-59 8.1 15.4 31.7 28.5 56.8 28.5 74.8 0 128.7-68.8 128.7-154.3 0-81.9-66.9-143.2-152.9-143.2-107 0-163.9 71.8-163.9 150.1 0 36.4 19.4 81.7 50.3 96.1 4.7 2.2 7.2 1.2 8.3-3.3 .8-3.4 5-20.3 6.9-28.1 .6-2.5 .3-4.7-1.7-7.1-10.1-12.5-18.3-35.3-18.3-56.6 0-54.7 41.4-107.6 112-107.6 60.9 0 103.6 41.5 103.6 100.9 0 67.1-33.9 113.6-78 113.6-24.3 0-42.6-20.1-36.7-44.8 7-29.5 20.5-61.3 20.5-82.6 0-19-10.2-34.9-31.4-34.9-24.9 0-44.9 25.7-44.9 60.2 0 22 7.4 36.8 7.4 36.8s-24.5 103.8-29 123.2C161.5 437.2 163.5 467.4 165.6 487 73.4 450.9 8 361.1 8 256 8 119 119 8 256 8S504 119 504 256z\"/></svg>", "x.com": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 448 512\"><path fill=\"#000000\" d=\"M357.2 48L427.8 48 273.6 224.2 455 464 313 464 201.7 318.6 74.5 464 3.8 464 168.7 275.5-5.2 48 140.4 48 240.9 180.9 357.2 48zM332.4 421.8l39.1 0-252.4-333.8-42 0 255.3 333.8z\"/></svg>", "roblox.com": "<svg fill=\"#000000\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><path d=\"M18.926 23.998 0 18.892 5.075.002 24 5.108ZM15.348 10.09l-5.282-1.453-1.414 5.273 5.282 1.453z\"/></svg>", "netlify.com": "<svg fill=\"#00AD9F\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><path d=\"M6.49 19.04h-.23L5.13 17.9v-.23l1.73-1.71h1.2l.15.15v1.2L6.5 19.04ZM5.13 6.31V6.1l1.13-1.13h.23L8.2 6.68v1.2l-.15.15h-1.2zm9.96 9.09h-1.65l-.14-.13v-3.83c0-.68-.27-1.2-1.1-1.23-.42 0-.9 0-1.43.02l-.07.08v4.96l-.14.14H8.9l-.13-.14V8.73l.13-.14h3.7a2.6 2.6 0 0 1 2.61 2.6v4.08l-.13.14Zm-8.37-2.44H.14L0 12.82v-1.64l.14-.14h6.58l.14.14v1.64zm17.14 0h-6.58l-.14-.14v-1.64l.14-.14h6.58l.14.14v1.64zM11.05 6.55V1.64l.14-.14h1.65l.14.14v4.9l-.14.14h-1.65zm0 15.81v-4.9l.14-.14h1.65l.14.13v4.91l-.14.14h-1.65z\"/></svg>", "netflix.com": "<svg fill=\"#E50914\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><path d=\"m5.398 0 8.348 23.602c2.346.059 4.856.398 4.856.398L10.113 0zm8.489 0v9.172l4.715 13.33V0zM5.398 1.5V24c1.873-.225 2.81-.312 4.715-.398V14.83z\"/></svg>", "scratch.mit.edu": "<svg fill=\"#4D97FF\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><path d=\"M11.406 11.312c-.78-.123-1.198-.654-.99-2.295l.023-.198c.175-1.426.321-1.743.996-1.706.198.013.426.14.654.33.211.247.68.568.945 1.204.19.466.254.77.281 1.098l.042.402v-.002a.68.68 0 0 0 1.342-.007c.008-.044.176-4.365.176-4.436 0-.38-.302-.69-.68-.696a.685.685 0 0 0-.682.688c0 .009-.001.605-.014 1.206-.536-.592-1.223-1.123-1.994-1.17-2.058-.11-2.283 1.811-2.419 2.918l-.02.196c-.278 2.189.441 3.569 2.13 3.837 1.838.293 3.063.72 3.074 1.868.007.446-.224.903-.627 1.254a2.16 2.16 0 0 1-1.749.507 3 3 0 0 1-.539-.141c-.24-.136-.847-.51-1.154-.942-.26-.364-.35-.937-.378-1.3.004-.163.005-.27.005-.283a.69.69 0 0 0-.669-.703.69.69 0 0 0-.696.682c0 .013-.017 1.367-.066 2.183-.07 1.313 0 2.426 0 2.474.028.382.35.67.727.644a.68.68 0 0 0 .635-.733c0-.006-.033-.545-.029-1.29a5.2 5.2 0 0 0 1.938.773 3.45 3.45 0 0 0 2.856-.82c.713-.619 1.122-1.464 1.11-2.32-.024-2.555-2.865-3.004-4.228-3.222M14.174 0a5.5 5.5 0 0 0-2.724.723h-.112c-2.637 0-4.937 1.392-6.15 3.728-.728 1.393-.9 2.75-.999 3.579-.012.089-.018.17-.028.262-.12.974-.123 1.904-.01 2.772a5.8 5.8 0 0 0-.625 2.529v.016a59 59 0 0 1-.057 1.95 30 30 0 0 0-.008 2.94l.013.209C3.698 21.676 6.159 24 9.083 24a5.5 5.5 0 0 0 3.463-1.21 8.36 8.36 0 0 0 5.195-2.08c1.826-1.587 2.859-3.845 2.83-6.19-.013-1.362-.346-2.638-.978-3.763.117-1.273.221-4.996.221-5.03 0-3.103-2.484-5.67-5.539-5.727zm.056 2.675c1.642.03 2.978 1.412 2.978 3.081 0 .038-.145 4.497-.215 4.883a3.2 3.2 0 0 1-.203.69c.756.89 1.165 2 1.175 3.256.021 1.555-.681 3.076-1.926 4.16a5.76 5.76 0 0 1-3.8 1.444 6 6 0 0 1-.718-.048 3 3 0 0 1-.172.215 2.97 2.97 0 0 1-2.264 1.038c-1.573 0-2.897-1.255-3.013-2.856l-.008-.122a27 27 0 0 1 .005-2.662c.039-.679.06-1.831.062-2.08a3.12 3.12 0 0 1 .783-2.025c-.237-.835-.312-1.836-.167-3.02l.024-.212c.083-.695.208-1.72.72-2.7.765-1.473 2.168-2.318 3.848-2.318a4.6 4.6 0 0 1 .824.07c.546-.5 1.27-.81 2.067-.794\"/></svg>", "mail.google.com": "<svg fill=\"#EA4335\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><path d=\"M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457\"/></svg>", "store.epicgames.com": "<svg fill=\"#313131\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><path d=\"M3.537 0C2.165 0 1.66.506 1.66 1.879V18.44a4 4 0 0 0 .02.433c.031.3.037.59.316.92.027.033.311.245.311.245.153.075.258.13.43.2l8.335 3.491c.433.199.614.276.928.27h.002c.314.006.495-.071.928-.27l8.335-3.492c.172-.07.277-.124.43-.2 0 0 .284-.211.311-.243.28-.33.285-.621.316-.92a4 4 0 0 0 .02-.434V1.879c0-1.373-.506-1.88-1.878-1.88zm13.366 3.11h.68c1.138 0 1.688.553 1.688 1.696v1.88h-1.374v-1.8c0-.369-.17-.54-.523-.54h-.235c-.367 0-.537.17-.537.539v5.81c0 .369.17.54.537.54h.262c.353 0 .523-.171.523-.54V8.619h1.373v2.143c0 1.144-.562 1.71-1.7 1.71h-.694c-1.138 0-1.7-.566-1.7-1.71V4.82c0-1.144.562-1.709 1.7-1.709zm-12.186.08h3.114v1.274H6.117v2.603h1.648v1.275H6.117v2.774h1.74v1.275h-3.14zm3.816 0h2.198c1.138 0 1.7.564 1.7 1.708v2.445c0 1.144-.562 1.71-1.7 1.71h-.799v3.338h-1.4zm4.53 0h1.4v9.201h-1.4zm-3.13 1.235v3.392h.575c.354 0 .523-.171.523-.54V4.965c0-.368-.17-.54-.523-.54zm-3.74 10.147a1.7 1.7 0 0 1 .591.108 1.8 1.8 0 0 1 .49.299l-.452.546a1.3 1.3 0 0 0-.308-.195.9.9 0 0 0-.363-.068.7.7 0 0 0-.28.06.7.7 0 0 0-.224.163.8.8 0 0 0-.151.243.8.8 0 0 0-.056.299v.008a.9.9 0 0 0 .056.31.7.7 0 0 0 .157.245.7.7 0 0 0 .238.16.8.8 0 0 0 .303.058.8.8 0 0 0 .445-.116v-.339h-.548v-.565H7.37v1.255a2 2 0 0 1-.524.307 1.8 1.8 0 0 1-.683.123 1.6 1.6 0 0 1-.602-.107 1.5 1.5 0 0 1-.478-.3 1.4 1.4 0 0 1-.318-.455 1.4 1.4 0 0 1-.115-.58v-.008a1.4 1.4 0 0 1 .113-.57 1.5 1.5 0 0 1 .312-.46 1.4 1.4 0 0 1 .474-.309 1.6 1.6 0 0 1 .598-.111h.045zm11.963.008a2 2 0 0 1 .612.094 1.6 1.6 0 0 1 .507.277l-.386.546a1.6 1.6 0 0 0-.39-.205 1.2 1.2 0 0 0-.388-.07.35.35 0 0 0-.208.052.15.15 0 0 0-.07.127v.008a.16.16 0 0 0 .022.084.2.2 0 0 0 .076.066 1 1 0 0 0 .147.06q.093.03.236.061a3 3 0 0 1 .43.122 1.3 1.3 0 0 1 .328.17.7.7 0 0 1 .207.24.74.74 0 0 1 .071.337v.008a.9.9 0 0 1-.081.382.8.8 0 0 1-.229.285 1 1 0 0 1-.353.18 1.6 1.6 0 0 1-.46.061 2.2 2.2 0 0 1-.71-.116 1.7 1.7 0 0 1-.593-.346l.43-.514q.416.335.9.335a.46.46 0 0 0 .236-.05.16.16 0 0 0 .082-.142v-.008a.15.15 0 0 0-.02-.077.2.2 0 0 0-.073-.066.8.8 0 0 0-.143-.062 3 3 0 0 0-.233-.062 5 5 0 0 1-.413-.113 1.3 1.3 0 0 1-.331-.16.7.7 0 0 1-.222-.243.73.73 0 0 1-.082-.36v-.008a.9.9 0 0 1 .074-.359.8.8 0 0 1 .214-.283 1 1 0 0 1 .34-.185 1.4 1.4 0 0 1 .448-.066zm-9.358.025h.742l1.183 2.81h-.825l-.203-.499H8.623l-.198.498h-.81zm2.197.02h.814l.663 1.08.663-1.08h.814v2.79h-.766v-1.602l-.711 1.091h-.016l-.707-1.083v1.593h-.754zm3.469 0h2.235v.658h-1.473v.422h1.334v.61h-1.334v.442h1.493v.658h-2.255zm-5.3.897-.315.793h.624zm-1.145 5.19h8.014l-4.09 1.348z\"/></svg>"};
+const SRC=[h=>`https://www.google.com/s2/favicons?domain=${h}&sz=128`,h=>`https://icons.duckduckgo.com/ip3/${h}.ico`,h=>`https://${h}/favicon.ico`];
+const fav=(u,c='')=>{const h=host(u);return `<img class="fav ${c}" alt="" data-h="${esc(h)}" data-n="0" src="${esc(SRC[0](h))}">`};
+const brand=h=>BRAND[h]||BRAND[Object.keys(BRAND).find(k=>k.replace(/^(fr|web)\./,'')===h.replace(/^([a-z]{2}|web)\./,''))];
+document.addEventListener('error',e=>{const t=e.target;if(!t.classList?.contains('fav'))return;const h=t.dataset.h,n=+t.dataset.n+1,b=brand(h);
+  if(b)t.outerHTML=`<img class="${t.className.replace('fav','ico')}" alt="" src="data:image/svg+xml,${encodeURIComponent(b)}">`;
+  else if(SRC[n]){t.dataset.n=n;t.src=SRC[n](h)}
+  else t.outerHTML=`<span class="${t.className} letter">${esc((h[0]||'S').toUpperCase())}</span>`},true);
+// Filtre : les sites et recherches pour adultes sont bloqués
+const BAD=/porn|xxx|xvideos|xnxx|xhamster|redtube|youporn|hentai|onlyfans|chaturbate|brazzers|stripchat|spankbang/i;
+
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),3000)}
+const copy=async s=>{try{await navigator.clipboard.writeText(s);toast('Lien copié')}catch{prompt('Copie ce lien :',s)}};
+const share=async(u,t)=>{if(navigator.share)try{await navigator.share({url:u,title:t});return}catch(e){if(e.name==='AbortError')return}copy(u)};
+
+/* ---------- onglets ---------- */
+let tabs=[],cur=null,split=null,seq=0,zoom=1;
+function newTab(url='skill://home',priv=cur?.priv||false){
+  const t={id:++seq,h:[url],i:0,priv,el:document.createElement('section'),title:'',group:false};t.el.className='pane';
+  $('#views').append(t.el);tabs.push(t);cur=t;render(t);paint();return t}
+const url=t=>t.h[t.i];
+function go(u,t=cur){t.h=t.h.slice(0,t.i+1);t.h.push(u);t.i++;render(t);paint()}
+function step(d){const n=cur.i+d;if(n>=0&&n<cur.h.length){cur.i=n;render(cur);paint()}}
+function closeTab(id){const k=tabs.findIndex(t=>t.id===id),t=tabs[k];t.el.remove();tabs.splice(k,1);if(split===t)split=null;if(!tabs.length)return newTab('skill://home',false);if(cur===t)cur=tabs[Math.max(0,k-1)];if(split===cur)split=null;paint()}
+function resolve(v){v=v.trim();if(!v)return'skill://home';if(/^(https?|skill):\/\//i.test(v))return v;
+  const s=SITES.find(s=>s.n.toLowerCase()===v.toLowerCase());if(s)return app?s.u:'skill://search?t=web&q='+encodeURIComponent(v);
+  if(/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(v))return'https://'+v;return'skill://search?t=web&q='+encodeURIComponent(v)}
+function paint(){
+  $('#tabs').innerHTML=tabs.map(t=>`<div class="tab w ${t===cur?'on':''} ${t.priv?'priv':''} ${t.group?'grp':''}" data-tab="${t.id}" role="tab" tabindex="0">${t.priv?I('mask'):/^http/.test(url(t))?fav(url(t),'s'):I('home')}<span>${t.priv?'Privé · ':''}${esc(t.title)}</span><button class="x w" data-close="${t.id}" aria-label="Fermer l'onglet">${I('x')}</button></div>`).join('')+`<button class="ib w" data-a="new" aria-label="Nouvel onglet">${I('plus')}</button>`;
+  tabs.forEach(t=>{t.el.classList.toggle('on',t===cur||t===split);t.el.classList.toggle('split',t===split&&t!==cur);t.el.style.zoom=zoom});
+  const u=url(cur);document.body.classList.toggle('athome',u==='skill://home');if(document.activeElement!==$('#addr'))$('#addr').value=u==='skill://home'?'':u.startsWith('skill://search')?new URL(u.replace('skill://','https://x/')).searchParams.get('q'):u;
+}
+
+/* ---------- pages ---------- */
+function searchBox(q=''){return `<form class="search"><canvas></canvas>${I('search')}<input value="${esc(q)}" placeholder="Saisis une recherche ou une adresse" aria-label="Rechercher" autocomplete="off"><button class="ib w" aria-label="Lancer la recherche">${I('fwd')}</button></form>`}
+function render(t){
+  const u=url(t),el=t.el;
+  if(BAD.test(u.replace(/\+/g,' ').replace(/%([0-9a-f]{2})/gi,(_,h)=>String.fromCharCode(parseInt(h,16))))){t.title='Contenu bloqué';el.innerHTML=`<div class="page"><h1>Contenu bloqué</h1><p class="mut">Skill ne donne pas accès aux sites et recherches pour adultes.</p><p style="margin-top:16px"><button class="btn w" data-go="skill://home">${I('home')}Retour à l'accueil</button></p></div>`;return}
+  if(/^https?:/.test(u))return web(t,u);
+  if(!t.priv&&!cfg.nohist&&u!=='skill://home'){hist.unshift({u,d:Date.now()});hist=hist.slice(0,200);save('hist',hist)}
+  const x=new URL(u.replace('skill://','https://x.y/').replace('x.y/','x.y/')),parts=u.slice(8).split('?')[0];
+  if(parts==='search')return results(t,x.searchParams.get('q'),x.searchParams.get('t')||'web');
+  if(parts==='home'){t.title='Nouvel onglet';el.innerHTML=`<div class="home"><div class="logo">${LOGO}Skill</div>${searchBox()}${!app&&/Windows/.test(navigator.userAgent)?'<button class="btn main w" data-a="install" style="margin-bottom:20px">Télécharger Skill pour Windows</button>':''}${t.priv?'<p class="mut" style="margin-bottom:20px">Navigation privée : Skill n\'enregistre ni l\'historique ni les recherches de cet onglet.</p>':''}<div class="tiles">${SITES.slice(0,10).map(s=>`<button class="tile w" data-go="${s.u}">${fav(s.u)}${s.n}</button>`).join('')}</div><div class="feed"></div></div>`;wave(el);feed($('.feed',el));return}
+  (PAGES[parts]||PAGES.settings)(t)}
+function web(t,u){
+  t.title=host(u);const el=t.el;
+  if(app){let v=$('webview',el);if(v){if(v.dataset.u!==u){v.dataset.u=u;v.dataset.load='1';v.src=u}return}
+    el.innerHTML='';v=document.createElement('webview');v.setAttribute('allowpopups','');v.addEventListener('dom-ready',()=>v.executeJavaScript(`if(location.hostname.endsWith('google.com')&&location.pathname==='/search')document.querySelectorAll('#search a:has(h3)').forEach(a=>a.target='_blank')`));v.setAttribute('partition',t.priv?'prive':'persist:skill'+(PID==='p1'?'':PID));v.dataset.u=u;v.dataset.load='1';v.src=u;el.append(v);v.addEventListener('did-stop-loading',()=>v.dataset.load='');
+    const nav=e=>{if(e.isMainFrame===false||e.url===url(t))return;v.dataset.u=e.url;if(v.dataset.load)t.h[t.i]=e.url;else{t.h=t.h.slice(0,t.i+1);t.h.push(e.url);t.i++}if(!t.priv){hist.unshift({u:e.url,d:Date.now()});save('hist',hist.slice(0,200))}paint()};
+    v.addEventListener('did-navigate',nav);v.addEventListener('did-navigate-in-page',nav);
+    v.addEventListener('page-title-updated',e=>{t.title=e.title;paint()});return}
+  if(!t.priv){hist.unshift({u,d:Date.now()});save('hist',hist.slice(0,200))}
+  if(/wikipedia\.org$/.test(host(u))){el.innerHTML=`<iframe src="${esc(u)}" title="${esc(t.title)}" referrerpolicy="no-referrer"></iframe>`;return}
+  el.innerHTML=`<div class="home">${fav(u)}<h1 style="margin:12px">${esc(host(u))}</h1><p class="mut" style="max-width:520px;text-align:center">Ce site refuse de s'afficher à l'intérieur d'une autre page web. Dans l'application Skill pour Windows, il s'ouvre directement dans l'onglet.</p><div class="chips"><a class="btn main w" href="${esc(u)}" target="_blank" rel="noopener">Ouvrir le site hors de Skill</a><button class="btn w" data-go="skill://apps">Obtenir l'application</button></div></div>`}
+
+const api=async u=>{const r=await fetch(u);if(!r.ok)throw 0;return r.json()};
+const WM='https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=6&gsrlimit=30&prop=imageinfo&iiprop=url&iiurlwidth=500&gsrsearch=';
+async function results(t,q,tab){
+  t.title=q;const el=t.el,Q=encodeURIComponent(q);
+  // dans l'application : les vrais résultats du Web, directement dans l'onglet
+  if(app&&tab==='web'){t.h[t.i]='https://www.google.com/search?safe=active&q='+Q;return render(t)}
+  el.innerHTML=`<div class="page">${searchBox(q)}<div class="chips">${[['web','Tout'],['images','Images'],['videos','Vidéos']].map(([k,n])=>`<button class="btn w ${k===tab?'on':''}" data-go="skill://search?t=${k}&q=${Q}">${n}</button>`).join('')}</div><div id="out" class="mut">Recherche…</div></div>`;
+  wave(el);const out=$('#out',el);
+  try{
+    if(tab==='web'){
+      serp(out,q);
+    }else{
+      const video=tab==='videos';
+      const j=await api(WM+Q+encodeURIComponent(video?' filetype:video':' filetype:bitmap'));
+      const list=Object.values(j.query?.pages||{}).sort((a,b)=>a.index-b.index).filter(p=>p.imageinfo&&!BAD.test(p.title));
+      out.className='';out.innerHTML=(video?`<div class="chips"><button class="btn w" data-go="https://www.youtube.com/results?search_query=${Q}">Chercher sur YouTube</button></div>`:'')+
+      (list.length?`<div class="grid">${list.map(p=>{const i=p.imageinfo[0],full=esc(i.url),name=esc(p.title.slice(5));return `<figure class="card">${video?`<video src="${full}" poster="${esc(i.thumburl||'')}" controls preload="none"></video>`:`<img loading="lazy" src="${esc(i.thumburl||i.url)}" alt="${name}" data-go="${esc(i.descriptionurl)}">`}<div><button class="ib w" data-dl="${full}" data-name="${name}" aria-label="Télécharger">${I('down')}</button><button class="ib w" data-share="${full}" aria-label="Partager">${I('share')}</button><button class="ib w" data-copy="${full}" aria-label="Copier le lien">${I('link')}</button></div></figure>`}).join('')}</div><p class="mut" style="margin-top:16px">Source : Wikimedia Commons. Vérifie la licence avant de réutiliser un fichier.</p>`:'<p class="mut">Aucun fichier trouvé.</p>');
+    }
+  }catch{out.insertAdjacentHTML('beforeend','<p>Impossible de charger les résultats. Vérifie ta connexion.</p>')}
+}
+async function download(u,name){try{const b=await(await fetch(u)).blob(),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);dls.unshift({u,name});save('dls',dls.slice(0,100));toast('Téléchargement lancé')}catch{window.open(u,'_blank','noopener')}}
+
+/* ---------- vague qui suit l'écriture ---------- */
+function wave(el){
+  const f=$('.search',el);if(!f)return;const c=$('canvas',f),inp=$('input',f),x=c.getContext('2d');
+  let level=0,goal=0,edge=0,ph=0,boost=0,raf,idle;
+  const m=document.createElement('canvas').getContext('2d');
+  const frame=()=>{const W=c.width=c.clientWidth,H=c.height=c.clientHeight;
+    level+=(goal-level)*.08;boost*=.93;ph+=.11;
+    m.font=`italic 19px ${getComputedStyle(inp).fontFamily}`;
+    const target=Math.min(W,inp.offsetLeft+m.measureText(inp.value).width+40);edge+=(target-edge)*.14;
+    if(level>.01){[['#c9f7dd',0,1],['#8fe9bd88',2,.75]].forEach(([col,off,k])=>{x.fillStyle=col;x.beginPath();x.moveTo(0,H);
+      for(let px=0;px<=edge+40;px+=4){const fall=px<edge?1:Math.max(0,1-(px-edge)/40);
+        x.lineTo(px,H-(H*.6*k*level+Math.sin(px/26+ph+off)*(4+boost*9))*fall*level)}
+      x.lineTo(edge+40,H);x.fill()})}
+    raf=(goal||level>.01)?requestAnimationFrame(frame):0;if(!raf)x.clearRect(0,0,W,H)};
+  inp.addEventListener('input',()=>{goal=inp.value?1:0;boost=1;if(!raf)frame();clearTimeout(idle);idle=setTimeout(()=>goal=0,1100)});
+}
+
+/* ---------- infos et météo ---------- */
+const CATS={'À la une':'sourcecountry:france','Sport':'(football OR tennis OR basket)','Jeux vidéo':'("jeu vidéo" OR Nintendo OR PlayStation)','Technologie':'(technologie OR smartphone OR robot)','Sciences':'(science OR espace OR NASA)'};
+const PRESSE=[['franceinfo','https://www.francetvinfo.fr'],["L'Équipe",'https://www.lequipe.fr'],['Le Monde','https://www.lemonde.fr'],['20 Minutes','https://www.20minutes.fr'],['Numerama','https://www.numerama.com'],['Futura Sciences','https://www.futura-sciences.com']];
+let cat='À la une';
+async function feed(box){
+  const mine=cat;
+  box.innerHTML=`<div class="chips">${Object.keys(CATS).map(c=>`<button class="btn w ${c===cat?'on':''}" data-cat="${c}">${c}</button>`).join('')}</div><div class="news"><article class="story meteo">Météo…</article><p class="mut">Chargement des infos…</p></div>`;
+  const grid=$('.news',box);meteo($('.meteo',box));
+  try{
+    let c=load('news.'+mine,null);
+    if(!c||Date.now()-c.d>9e5){const j=await api('https://api.gdeltproject.org/api/v2/doc/doc?mode=artlist&format=json&maxrecords=40&sort=datedesc&query='+encodeURIComponent(CATS[mine]+' sourcelang:french'));
+      const seen=new Set();c={d:Date.now(),a:(j.articles||[]).filter(a=>a.socialimage&&!BAD.test(a.url+a.title)&&!seen.has(a.title)&&seen.add(a.title)).slice(0,15)};if(!c.a.length)throw 0;save('news.'+mine,c)}
+    if(mine!==cat)return;$('p',grid)?.remove();
+    grid.insertAdjacentHTML('beforeend',c.a.map(a=>`<button class="story" data-go="${esc(a.url)}"><img class="ph" loading="lazy" src="${esc(a.socialimage)}" alt="" onerror="this.remove()"><span><small>${fav(a.url,'s')}${esc(a.domain)}</small><b>${esc(a.title)}</b></span></button>`).join(''));
+  }catch{if(mine!==cat)return;
+    // seconde source avec de vraies photos : les articles les plus lus de Wikipédia
+    if(mine==='À la une')try{const d=new Date(Date.now()-864e5),j=await api(`https://fr.wikipedia.org/api/rest_v1/feed/featured/${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`);
+      const a=(j.mostread?.articles||[]).filter(a=>a.thumbnail&&!BAD.test(a.title+a.extract)).slice(0,11);if(!a.length)throw 0;if(mine!==cat)return;$('p',grid)?.remove();
+      grid.insertAdjacentHTML('beforeend',a.map(a=>`<button class="story" data-go="${esc(a.content_urls.desktop.page)}"><img class="ph" loading="lazy" src="${esc(a.thumbnail.source)}" alt=""><span><small>${fav('https://fr.wikipedia.org','s')}Populaire sur Wikipédia</small><b>${esc(a.titles?.normalized||a.title)}</b></span></button>`).join(''));return}catch{}
+    const p=$('p',grid);if(!p)return;p.remove();grid.insertAdjacentHTML('beforeend',PRESSE.map(([n,u])=>`<button class="story" style="min-height:120px" data-go="${u}"><span>${fav(u)}<b>${n}</b><small>Les infos en direct ne se chargent pas, ouvre le journal.</small></span></button>`).join(''))}
+}
+async function meteo(box){
+  const v=load('ville',{n:'Paris',a:48.85,o:2.35});
+  const form=`<form class="ville"><input placeholder="Changer de ville" aria-label="Ville" required><button class="btn w">OK</button></form>`;
+  try{const j=await api(`https://api.open-meteo.com/v1/forecast?latitude=${v.a}&longitude=${v.o}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto`);
+    const k=j.current.weather_code,ciel=k===0?'Ciel dégagé':k<4?'Nuageux':k<50?'Brouillard':k<70?'Pluie':k<80?'Neige':k<95?'Averses':'Orage';
+    box.innerHTML=`<b>${esc(v.n)}</b><strong>${Math.round(j.current.temperature_2m)}°</strong><span>${ciel}</span><span class="mut">Max ${Math.round(j.daily.temperature_2m_max[0])}° · Min ${Math.round(j.daily.temperature_2m_min[0])}°</span>${form}`;
+  }catch{box.innerHTML=`<b>${esc(v.n)}</b><span class="mut">Météo indisponible pour le moment.</span>${form}`}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b){cat=b.dataset.cat;feed(b.closest('.feed'))}});
+
+/* ---------- suggestions animées ---------- */
+const IDEES=['actualité du jour','météo demain','cristiano ronaldo','kylian mbappé','lionel messi','recette de crêpes','traduction anglais français','calculatrice','youtube musique','jeux en ligne gratuits','minecraft','fortnite','roblox codes','pronote','wikipédia','empire ottoman','tour eiffel','programme télé','résultats football','idées de dessin','apprendre à coder','animaux mignons','voiture de sport','manga','netflix nouveautés','amazon promo','basket nba','biologie cours','bande annonce film','chanson du moment','chat mignon','dinosaures','espace et planètes','exposé histoire','français conjugaison','formule 1','géographie carte','histoire de france','horaires de bus','instagram connexion','japon voyage','légendes urbaines','mathématiques fractions','nourriture italienne','océan et requins','pokémon','quiz culture générale','spider-man','séries à regarder','tiktok tendances','univers marvel','vélo vtt','wifi mot de passe oublié','xylophone','yoga débutant','zelda','zoo près de chez moi'];
+const sg=document.createElement('div');sg.id='sg';sg.className='off';sg.setAttribute('role','listbox');document.body.append(sg);
+let sgIn=null,sel=-1,sgT,sgN=0,typed='';
+const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const hide=()=>{sg.classList.add('off');sel=-1;clearTimeout(sgT);sgN++};
+function place(){const addr=sgIn.id==='addr',r=(sgIn.closest('.search')||sgIn).getBoundingClientRect();
+  sg.style.left=r.left+'px';sg.style.width=r.width+'px';
+  sg.style.top=addr?'auto':r.bottom+8+'px';sg.style.bottom=addr?innerHeight-r.top+8+'px':'auto';
+  sg.style.maxHeight=(addr?r.top-20:innerHeight-r.bottom-20)+'px'}
+function draw(words){
+  const q=typed,p=plain(q),items=[],seen=new Set();
+  const add=(text,go,kind,url)=>{const k=plain(text);if(!seen.has(k)&&!BAD.test(text+go)&&items.length<8){seen.add(k);items.push({k,text,go,kind,url})}};
+  SITES.filter(s=>plain(s.n).startsWith(p)).slice(0,3).forEach(s=>add(s.n,s.u,'Site',s.u));
+  if(!cur.priv)hist.filter(h=>h.u.startsWith('skill://search')).map(h=>new URLSearchParams(h.u.split('?')[1]).get('q')).filter(v=>v&&plain(v).startsWith(p)).slice(0,2).forEach(v=>add(v,v,'Déjà cherché'));
+  words.forEach(w=>add(w,w,''));
+  IDEES.filter(w=>plain(w).startsWith(p)).forEach(w=>add(w,w,''));
+  IDEES.filter(w=>plain(w).includes(p)).forEach(w=>add(w,w,''));
+  add(q,q,'Rechercher');
+  if(q.length>2)['images','vidéos','définition','actualité'].forEach(x=>add(q+' '+x,q+' '+x,''));
+  const old=new Map([...sg.querySelectorAll('.sg:not(.out)')].map(e=>[e.dataset.k,e]));
+  items.forEach((it,n)=>{let e=old.get(it.k);old.delete(it.k);
+    if(!e){e=document.createElement('button');e.type='button';e.className='sg w';e.dataset.k=it.k;e.style.animationDelay=n*35+'ms'}
+    e.dataset.v=it.go;const at=plain(it.text).indexOf(p),html=at<0?esc(it.text):esc(it.text.slice(0,at))+'<b>'+esc(it.text.slice(at,at+q.length))+'</b>'+esc(it.text.slice(at+q.length));
+    const icon=(it.url?fav(it.url,'s'):I(it.kind==='Déjà cherché'?'clock':'search'));
+    if(e.dataset.h!==html+it.kind){e.dataset.h=html+it.kind;e.innerHTML=icon+`<span class="t">${html}</span><small>${it.kind}</small>`}
+    sg.append(e)});
+  old.forEach(e=>{e.classList.remove('sel');e.style.animationDelay='0ms';e.classList.add('out');setTimeout(()=>e.remove(),270)});
+  sel=-1;sg.querySelectorAll('.sel').forEach(e=>e.classList.remove('sel'));sg.classList.remove('off');place()}
+function suggest(inp){
+  sgIn=inp;typed=inp.value.trim();clearTimeout(sgT);const n=++sgN;
+  if(!typed||BAD.test(typed)){[...sg.children].forEach(e=>e.classList.add('out'));setTimeout(()=>{if(n===sgN){sg.textContent='';sg.classList.add('off')}},270);return}
+  let words=[];const cache=suggest.c||(suggest.c={});words=cache[typed]||[];draw(words);
+  if(!cur.priv&&!cfg.nosugg&&!cache[typed])sgT=setTimeout(async()=>{try{const j=await api('https://fr.wikipedia.org/w/api.php?action=opensearch&format=json&origin=*&limit=5&search='+encodeURIComponent(typed));cache[typed]=j[1];if(n===sgN)draw(j[1])}catch{}},180)}
+const isBox=t=>t.matches?.('#addr,.search input');
+document.addEventListener('input',e=>{if(isBox(e.target))suggest(e.target)});
+document.addEventListener('focusin',e=>{if(isBox(e.target)&&e.target.value&&e.target.id!=='addr')suggest(e.target)});
+document.addEventListener('focusout',e=>{if(isBox(e.target))hide()});
+sg.addEventListener('mousedown',e=>e.preventDefault());
+sg.addEventListener('click',e=>{const b=e.target.closest('.sg');if(!b)return;e.stopPropagation();const v=b.dataset.v;sgIn.blur();hide();go(resolve(v))});
+document.addEventListener('keydown',e=>{if(!isBox(e.target)||sg.classList.contains('off'))return;
+  const a=[...sg.querySelectorAll('.sg:not(.out)')];
+  if(e.key==='Escape')return hide();
+  if(e.key==='Enter'){if(a[sel]){e.preventDefault();const v=a[sel].dataset.v;e.target.blur();hide();go(resolve(v))}else hide();return}
+  if(e.key!=='ArrowDown'&&e.key!=='ArrowUp'||!a.length)return;e.preventDefault();
+  sel=(sel+(e.key==='ArrowDown'?1:sel<0?0:-1)+a.length)%a.length;a.forEach((x,i)=>x.classList.toggle('sel',i===sel))});
+document.addEventListener('scroll',e=>{if(!sg.contains(e.target))hide()},true);
+addEventListener('resize',hide);
+
+/* relief 3D des cartes et habillage */
+new MutationObserver(()=>document.querySelectorAll('.story:not(.meteo):not([data-fx])').forEach(c=>{c.dataset.fx=1;
+  c.style.setProperty('--d',[...c.parentNode.children].indexOf(c)%8);
+  const img=c.querySelector('img.ph');if(img){const p=document.createElement('span');p.className='pic';img.before(p);p.append(img);img.addEventListener('error',()=>p.remove())}
+  c.insertAdjacentHTML('beforeend','<span class="shine"></span><i class="go" aria-hidden="true">→</i>')})).observe($('#views'),{childList:true,subtree:true});
+document.addEventListener('pointermove',e=>{const c=e.target.closest?.('.story:not(.meteo)');if(!c||e.pointerType==='touch')return;const r=c.getBoundingClientRect();
+  c.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*10+'deg');c.style.setProperty('--rx',(.5-(e.clientY-r.top)/r.height)*10+'deg')});
+document.addEventListener('pointerout',e=>{const c=e.target.closest?.('.story');if(c&&!c.contains(e.relatedTarget)){c.style.removeProperty('--rx');c.style.removeProperty('--ry')}});
+
+/* ---------- résultats à la façon d'Edge ---------- */
+const FICHES=`fortnite|Fortnite|https://www.fortnite.com|Jeu multiplateforme gratuit|Boutique d'objets>/item-shop;Télécharger>/download;Epic Games Store>https://store.epicgames.com/fr/p/fortnite
+epic|Epic Games Store|https://store.epicgames.com/fr/|La boutique de jeux d'Epic Games|Jeux gratuits>https://store.epicgames.com/fr/free-games;Fortnite>https://store.epicgames.com/fr/p/fortnite
+roblox|Roblox|https://www.roblox.com|Jouer et créer des jeux|Classements>/charts;Boutique d'avatars>/catalog;Télécharger>/download
+youtube|YouTube|https://www.youtube.com|Regarder et partager des vidéos|Shorts>/shorts;YouTube Music>https://music.youtube.com
+tiktok|TikTok|https://www.tiktok.com|Vidéos courtes|Explorer>/explore;En direct>/live
+discord|Discord|https://discord.com|Discuter en vocal et par message|Télécharger>/download;Ouvrir Discord>/app
+minecraft|Minecraft|https://www.minecraft.net|Construire et explorer|Télécharger>/fr-fr/download`.split('\n').map(l=>{const[k,n,u,d,sl]=l.split('|');return{k,n,u,d,sl:sl.split(';').map(x=>{const[a,b]=x.split('>');return[a,b.startsWith('/')?u+b:b]})}});
+function serp(out,q){
+  const p=plain(q),cle=p.split(/\s+/);
+  const f=FICHES.filter(x=>cle.includes(x.k)||plain(x.n)===p||p.length>2&&x.k.startsWith(p));
+  if(cle.includes('fortnite'))f.push(FICHES[1]);
+  const autres=SITES.filter(s=>(plain(s.n).includes(p)||cle.includes(plain(s.n)))&&!f.some(x=>host(x.u)===host(s.u))).map(s=>({n:s.n,u:s.u,d:s.d,sl:[]}));
+  const all=[...new Set([...f,...autres])];
+  const bing='https://www.bing.com/search?adlt=strict&q='+encodeURIComponent(q);
+  out.className='serp';
+  out.innerHTML=`<div>${all.map(x=>`<div class="hit"><div class="who">${fav(x.u)}<span>${esc(x.n)}<small>${esc(x.u)}</small></span></div><h3><a data-new="${esc(x.u)}">${esc(x.n)} | ${esc(x.d)}</a></h3>${x.sl.map(([n,u])=>`<button class="sub w" data-new="${esc(u)}">${esc(n)}<b>›</b></button>`).join('')}</div>`).join('')}
+    <div class="hit"><p>${all.length?'Pour voir tous les autres résultats du Web :':'Cette version dans le navigateur ne peut pas afficher les résultats du Web. L\'application Skill pour Windows les affiche directement dans l\'onglet.'}</p><div class="chips"><a class="btn main w" href="${esc(bing)}" target="_blank" rel="noopener">Résultats du Web pour « ${esc(q)} »</a></div></div></div>
+    <aside><h2>Recherches associées</h2>${['télécharger','gratuit','en ligne','actualité','images','connexion'].map(x=>`<button class="rel w" data-go="skill://search?t=web&q=${encodeURIComponent(q+' '+x)}">${I('search')}${esc(q+' '+x)}</button>`).join('')}</aside>`}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-new]');if(a)newTab(a.dataset.new)});
+
+/* ---------- pages internes ---------- */
+const list=(arr,empty)=>arr.length?arr.map(a=>`<div class="row w">${fav(a.u,'s')}<a data-go="${esc(a.u)}">${esc(a.name||a.u)}</a><button class="x" data-copy="${esc(a.u)}" aria-label="Copier">${I('link')}</button></div>`).join(''):`<p class="mut">${empty}</p>`;
+const page=(t,title,html)=>{t.title=title;t.el.innerHTML=`<div class="page"><h1>${title}</h1>${html}</div>`};
+async function hash(p,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']);return [...new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode(salt),iterations:100000},k,256))].join(',')}
+const PAGES={
+  favorites:t=>page(t,'Favoris',list(favs.map(u=>({u})),'Aucun favori. Clique sur l\'étoile.')),
+  history:t=>page(t,'Historique',list(hist.map(h=>({u:h.u,name:new Date(h.d).toLocaleString('fr-FR')+' · '+h.u})),'Historique vide.')),
+  downloads:t=>page(t,'Téléchargements',list(dls,'Rien de téléchargé.')),
+  extensions:t=>page(t,'Extensions',`<p class="mut">Modules intégrés à Skill.</p>${[['nuit','Lecture douce (teinte chaude)'],['focus','Mode concentration (cache la barre latérale)']].map(([k,n])=>`<label class="row w"><input type="checkbox" data-ext="${k}" ${load('ext',{})[k]?'checked':''}> ${n}</label>`).join('')}`),
+  passwords:t=>page(t,'Mots de passe',`<p class="mut">Skill ne stocke pas tes mots de passe : un site de ce type ne peut pas les protéger correctement. Voici un générateur de mot de passe solide.</p><div class="chips"><button class="btn main w" data-a="gen">Générer</button></div><p id="gen" style="font-size:22px;overflow-wrap:anywhere"></p>`),
+  account:t=>page(t,'Compte Skill',user?`<p>Connecté en tant que <b>${esc(user)}</b>.</p><div class="chips"><button class="btn w" data-a="logout">Se déconnecter</button></div>`:`<form id="auth"><label class="field">Pseudo<input name="u" required minlength="3" autocomplete="username"></label><label class="field">Mot de passe (6 caractères minimum)<input name="p" type="password" required minlength="6" autocomplete="current-password"></label><div class="chips"><button class="btn main w" value="new">Créer mon compte</button><button class="btn w" value="in">Se connecter</button></div><p class="mut">Le compte reste sur cet appareil.</p></form>`),
+  settings:t=>page(t,'Paramètres',`<h2>Moteur de recherche par défaut</h2><p class="mut">Une fois Skill mis en ligne, ajoute cette adresse dans les réglages de recherche de Chrome, Edge ou Brave (« Gérer les moteurs de recherche » puis « Ajouter »).</p><div class="chips"><button class="btn w" data-copy="${esc(location.href.split(/[?#]/)[0]+'?q=%s')}">${I('link')}Copier l'adresse de Skill</button></div><h2>Compte</h2><button class="btn w" data-go="skill://account">${I('user')}Mon compte</button><h2>Application</h2><button class="btn w" data-go="skill://apps">${I('down')}Installer Skill</button>`),
+  apps:t=>page(t,'Installer Skill',`<div class="chips"><button class="btn main w" data-a="install">Télécharger Skill-Setup.exe</button></div><h2>Windows</h2><p class="mut">Ouvre le fichier téléchargé, puis réponds Oui à « Voulez-vous installer Skill ? ».</p><h2>Android</h2><p class="mut">Chrome → menu à trois points → « Ajouter à l'écran d'accueil ».</p><h2>iPhone et iPad</h2><p class="mut">Safari → bouton Partager → « Sur l'écran d'accueil ».</p>`),
+  feedback:t=>page(t,'Commentaires',`<label class="field">Ton avis<textarea id="fb" rows="5">${esc(load('fb',''))}</textarea></label><button class="btn main w" data-a="fb">Enregistrer</button>`),
+  groups:t=>page(t,'Groupe d\'onglets',`<p class="mut">Coche les onglets à grouper : ils prennent un liseré vert et se rangent ensemble.</p>${tabs.map(x=>`<label class="row w"><input type="checkbox" data-group="${x.id}" ${x.group?'checked':''}> ${esc(x.title||'Onglet')}</label>`).join('')}`),
+};
+function applyExt(){const e=load('ext',{});document.documentElement.style.filter=e.nuit?'sepia(.3)':'';$('#side').style.display=e.focus?'none':''}
+
+/* ---------- barres et menus ---------- */
+const ib=(a,i,l,c='')=>`<button class="ib w ${c}" data-a="${a}" aria-label="${l}" title="${l}">${I(i)}</button>`;
+$('#bar').innerHTML=ib('back','back','Précédent')+ib('fwd','fwd','Suivant','opt')+ib('reload','reload','Actualiser','opt')+`<form id="af" style="flex:1;display:flex"><input id="addr" placeholder="Saisis une recherche ou une adresse" aria-label="Barre d'adresse" autocomplete="off"></form>`+ib('account','user','Compte')+ib('favorites','star','Favoris','opt')+ib('media','music','Musique et vidéos','opt')+ib('extensions','puzzle','Extensions','opt')+ib('menu','dots','Menu');
+$('#side').innerHTML=[['home','home','Accueil'],['history','clock','Historique'],['favorites','star','Favoris'],['downloads','down','Téléchargements'],['apps','window','Applications'],['private','mask','Navigation privée'],['settings','gear','Paramètres']].map(([a,i,l],n)=>`<button class="ib w" style="--n:${n}" data-a="${a}" aria-label="${l}" title="${l}">${I(i)}</button>`).join('');
+let pop;const closePop=()=>{pop?.remove();pop=null};
+function showPop(html,kind){const same=pop?.dataset.k===kind;closePop();if(same)return;pop=document.createElement('div');pop.className='pop';pop.dataset.k=kind;pop.innerHTML=html;document.body.append(pop)}
+const item=(a,i,l,k='')=>`<button class="item w" data-a="${a}">${I(i)}${l}<small>${k}</small></button>`;
+function menu(){showPop(item('new','plus','Nouvel onglet','Ctrl T')+item('private','mask','Nouvelle fenêtre InPrivate','Ctrl Maj N')+`<hr><div class="zoom"><b>Zoom</b><button class="ib w" data-a="zout">−</button><span id="z">${Math.round(zoom*100)} %</span><button class="ib w" data-a="zin">+</button></div><hr>`+item('favorites','star','Favoris')+item('history','clock','Historique','Ctrl H')+item('groups','group','Groupes d\'onglets')+item('downloads','down','Téléchargements','Ctrl J')+item('extensions','puzzle','Extensions')+item('passwords','lock','Mots de passe')+item('wipe','trash','Supprimer les données de navigation')+'<hr>'+item('print','print','Imprimer','Ctrl P')+item('split','split','Écran fractionné')+item('shot','camera','Capture d\'écran')+item('find','search','Rechercher sur la page')+item('tools','tool','Outils supplémentaires')+'<hr>'+item('settings','gear','Paramètres')+item('feedback','chat','Commentaires')+item('quit','power','Fermer Skill'),'menu')}
+function media(cmd){const v=[...cur.el.querySelectorAll('video,audio')],w=$('webview',cur.el);
+  if(w)w.executeJavaScript(`document.querySelectorAll('video,audio').forEach(m=>{${cmd}})`);v.forEach(m=>new Function('m',cmd)(m));if(!w&&!v.length)toast('Aucune musique ni vidéo dans cet onglet')}
+async function shot(){closePop();try{let data;
+  if(app){const{ipcRenderer}=require('electron');data=await ipcRenderer.invoke('shot')}
+  else{const s=await navigator.mediaDevices.getDisplayMedia({video:true,preferCurrentTab:true}),v=document.createElement('video');v.srcObject=s;await v.play();const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);s.getTracks().forEach(x=>x.stop());data=c.toDataURL()}
+  download(data,'capture-skill.png')}catch{toast('Capture annulée ou non disponible')}}
+const A={
+ new:()=>newTab('skill://home',false),private:()=>newTab('skill://home',true),home:()=>go('skill://home'),
+ back:()=>step(-1),fwd:()=>step(1),reload:()=>{const w=$('webview',cur.el);w?w.reload():render(cur)},
+ account:()=>go('skill://account'),menu,
+ media:()=>showPop(item('play','music','Lecture / pause')+item('mute','music','Couper / remettre le son')+item('restart','reload','Revenir au début'),'media'),
+ play:()=>media('m.paused?m.play():m.pause()'),mute:()=>media('m.muted=!m.muted'),restart:()=>media('m.currentTime=0'),
+ zin:()=>{zoom=Math.min(2,zoom+.1);paint();$('#z').textContent=Math.round(zoom*100)+' %'},zout:()=>{zoom=Math.max(.5,zoom-.1);paint();$('#z').textContent=Math.round(zoom*100)+' %'},
+ wipe:()=>{if(confirm('Effacer l\'historique, les favoris et les téléchargements ?')){hist=[];favs=[];dls=[];save('hist',hist);save('favs',favs);save('dls',dls);if(app)require('electron').ipcRenderer.invoke('wipe');toast('Données effacées')}},
+ print:()=>{closePop();const w=$('webview',cur.el);w?w.print():print()},
+ split:()=>{if(split){split=null}else{const a=cur;newTab('skill://home');split=cur;cur=a}paint()},
+ shot,
+ find:()=>{closePop();const q=prompt('Rechercher sur la page :');if(!q)return;const w=$('webview',cur.el);if(w)w.findInPage(q);else if(!window.find(q))toast('Introuvable')},
+ tools:()=>showPop(item('full','window','Plein écran')+item('copyurl','link','Copier l\'adresse')+item('shareurl','share','Partager la page')+item('passwords','lock','Générateur de mot de passe'),'tools'),
+ full:()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen(),
+ copyurl:()=>copy(url(cur)),shareurl:()=>share(url(cur),cur.title),
+ quit:()=>{window.close();setTimeout(()=>toast('Ferme l\'onglet de ton navigateur pour quitter Skill'),200)},
+ gen:()=>{const c='abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!@#$%?';$('#gen',cur.el).textContent=[...crypto.getRandomValues(new Uint32Array(18))].map(n=>c[n%c.length]).join('')},
+ logout:()=>{user=null;save('session',null);render(cur)},
+ fb:()=>{save('fb',$('#fb',cur.el).value);toast('Avis enregistré sur cet appareil')},
+ install:async()=>{if(app)return toast('Tu utilises déjà l\'application Skill.');if(!DEPOT)return toast('Le fichier Skill-Setup.exe n\'est pas encore fabriqué : lis LISEZ-MOI.txt.');location.assign('https://github.com/'+DEPOT+'/releases/latest/download/Skill-Setup.exe')},
+};
+['favorites','history','downloads','extensions','passwords','settings','feedback','groups','apps'].forEach(p=>A[p]=()=>go('skill://'+p));
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.deferred=e});
+
+document.addEventListener('click',e=>{
+  const h=s=>e.target.closest(s);let n;
+  if(pop&&!h('.pop')&&!h('[data-a="menu"],[data-a="media"]'))closePop();
+  if(n=h('[data-close]'))return closeTab(+n.dataset.close);
+  if(n=h('[data-tab]')){cur=tabs.find(t=>t.id===+n.dataset.tab);if(split===cur)split=null;return paint()}
+  if(n=h('[data-dl]'))return download(n.dataset.dl,n.dataset.name);
+  if(n=h('[data-copy]'))return copy(n.dataset.copy);
+  if(n=h('[data-share]'))return share(n.dataset.share,'Skill');
+  if(n=h('[data-fav]')){const u=n.dataset.fav;favs=favs.includes(u)?favs.filter(f=>f!==u):[u,...favs];save('favs',favs);return toast(favs.includes(u)?'Ajouté aux favoris':'Retiré des favoris')}
+  if(n=h('[data-go]')){closePop();return go(n.dataset.go)}
+  if(n=h('[data-a]')){const a=n.dataset.a;if(n.closest('.pop')&&!['zin','zout','tools','play','mute','restart'].includes(a))closePop();A[a]?.()}
+});
+document.addEventListener('change',e=>{const d=e.target.dataset;
+  if(d.ext){const x=load('ext',{});x[d.ext]=e.target.checked;save('ext',x);applyExt()}
+  if(d.group){tabs.find(t=>t.id===+d.group).group=e.target.checked;tabs.sort((a,b)=>b.group-a.group);paint()}});
+document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target;
+  if(f.matches('.ville')){try{const r=(await api('https://geocoding-api.open-meteo.com/v1/search?count=1&language=fr&name='+encodeURIComponent($('input',f).value))).results[0];save('ville',{n:r.name,a:r.latitude,o:r.longitude});meteo(f.closest('.meteo'))}catch{toast('Ville introuvable')}return}
+  if(f.matches('.search'))return go(resolve($('input',f).value));
+  if(f.id==='af'){$('#addr').blur();return go(resolve($('#addr').value))}
+  if(f.id==='auth'){const u=f.u.value.trim(),users=load('users',{}),k=u.toLowerCase();
+    if(e.submitter.value==='new'){if(Object.hasOwn(users,k))return toast('Ce pseudo existe déjà');const salt=crypto.randomUUID?.()||String(Math.random());users[k]={salt,h:await hash(f.p.value,salt)};save('users',users)}
+    else if(!Object.hasOwn(users,k)||users[k].h!==await hash(f.p.value,users[k].salt))return toast('Pseudo ou mot de passe incorrect');
+    user=u;save('session',u);render(cur);toast('Bienvenue '+u)}
+});
+addEventListener('keydown',e=>{if(e.key==='Escape')closePop();if(!(e.ctrlKey||e.metaKey))return;const k=e.key.toLowerCase(),a=k==='t'?'new':k==='n'&&e.shiftKey?'private':k==='h'?'history':k==='j'?'downloads':null;if(a){e.preventDefault();A[a]()}});
+if(app){const{ipcRenderer}=require('electron');ipcRenderer.on('open',(_,u)=>newTab(u))}
+/* ---------- profils et réglages ---------- */
+let profils=load('profils',[{id:'p1',nom:'Profil 1'}]);
+const moi=()=>profils.find(p=>p.id===PID)||profils[0];
+const nom=()=>user||moi().nom;
+let cfg=load('cfg',{});
+function applyCfg(){document.body.classList.toggle('noanim',!!cfg.noanim);document.body.classList.toggle('big',!!cfg.big);document.body.classList.toggle('nonews',!!cfg.nonews);document.body.classList.toggle('notiles',!!cfg.notiles)}
+const av=(c='')=>`<span class="av ${c}">${esc(nom()[0].toUpperCase())}</span>`;
+const changeProfil=id=>{save('pid',id);location.reload()};
+A.account=()=>showPop(`<div class="who2">${av('g')}<div><b>${esc(nom())}</b><small>${user?'Compte Skill connecté':'Profil local'}</small></div></div>
+  ${item('rename','user','Changer le nom')}${item('manage','gear','Gérer le compte')}${item('profset','window','Paramètres de profil')}<hr>
+  ${item('sync','reload','Synchronisation et sauvegarde')}${item('passwords','lock','Mots de passe et remplissage')}<hr>
+  ${profils.filter(p=>p.id!==PID).map(p=>`<button class="item w" data-profil="${p.id}">${I('user')}${esc(p.nom)}</button>`).join('')}
+  ${item('guest','mask','Naviguer en tant qu\'invité')}${item('newprof','plus','Configurer un nouveau profil')}${user?item('logout','power','Se déconnecter'):item('manage','power','Se connecter')}`,'account');
+const sec=s=>go('skill://settings?s='+s);
+Object.assign(A,{
+  rename:()=>{const n=prompt('Nouveau nom :',nom())?.trim();if(!n)return;moi().nom=n;save('profils',profils);render(cur);toast('Nom modifié')},
+  manage:()=>go('skill://account'),profset:()=>sec('profil'),settings:()=>sec('profil'),sync:()=>sec('sync'),
+  logout:()=>{user=null;save('session',null);render(cur);toast('Déconnecté')},
+  guest:()=>{newTab('skill://home',true);toast('Mode invité : rien n\'est enregistré')},
+  newprof:()=>{const n=prompt('Nom du nouveau profil :')?.trim();if(!n)return;const id='p'+Date.now();profils.push({id,nom:n});save('profils',profils);changeProfil(id)},
+  export:()=>download(URL.createObjectURL(new Blob([JSON.stringify({favs,hist,cfg})],{type:'application/json'})),'sauvegarde-skill.json'),
+  workspace:()=>{const w=load('espaces',[]),n=prompt('Nom de l\'espace de travail :')?.trim();if(!n)return;w.push({n,u:tabs.filter(t=>!t.priv).map(url)});save('espaces',w);render(cur)},
+  reset:()=>{if(!confirm('Rétablir les réglages par défaut de Skill ?'))return;cfg={};save('cfg',cfg);save('ext',{});applyCfg();applyExt();render(cur);toast('Réglages rétablis')},
+  winapps:()=>app?require('electron').ipcRenderer.invoke('defaut'):toast('Disponible dans l\'application Windows'),
+  folder:()=>app?require('electron').ipcRenderer.invoke('dossier'):toast('Disponible dans l\'application Windows'),
+  repair:()=>{Object.keys(localStorage).filter(k=>k.startsWith('skill.news')).forEach(k=>localStorage.removeItem(k));if(app)require('electron').ipcRenderer.invoke('cache');toast('Cache vidé, redémarrage…');setTimeout(()=>location.reload(),900)},
+});
+const MENU=[['profil','user','Profil'],['sync','reload','Synchronisation'],['mdp','lock','Mots de passe et remplissage automatique'],['prive','mask','Confidentialité, recherche et services'],['ia','chat','Skill IA'],['apparence','star','Apparence'],['defaut','window','Navigateur par défaut'],['demarrer','home','Démarrer, accueil et nouveaux onglets'],['langue','chat','Langue'],['dl','down','Téléchargements'],['access','user','Accessibilité'],['systeme','tool','Système et performances'],['reset','reload','Rétablir les paramètres'],['ext','puzzle','Extensions'],['propos','home','À propos de Skill'],['aide','tool','Résoudre un problème']];
+const sw=(k,l,d='')=>`<label class="line w"><span>${l}<small>${d}</small></span><input type="checkbox" class="sw" data-cfg="${k}" ${cfg[k]?'checked':''}></label>`;
+const ln=(a,l,d='')=>`<button class="line w" data-a="${a}"><span>${l}<small>${d}</small></span><b>›</b></button>`;
+const SEC={
+  profil:()=>`<div class="who2 big">${av('g')}<div><b>${esc(nom())}</b><small>${user?'Compte Skill connecté':'Profil local, sur cet appareil'}</small></div></div><div class="chips">${user?'<button class="btn w" data-a="logout">Se déconnecter</button>':'<button class="btn main w" data-a="manage">Se connecter</button>'}<button class="btn w" data-a="rename">Changer le nom</button><button class="btn w" data-a="manage">Gérer le compte</button></div>
+    <div class="box">${ln('sync','Synchroniser','Sauvegarder favoris et historique')}${ln('rewards','Skill Rewards',load('points',0)+' points gagnés en cherchant')}${ln('import','Importer les données du navigateur','Favoris d\'Edge, Chrome ou Brave (fichier HTML)')}${ln('prefs','Préférences de profil','Profils sur cet appareil')}${ln('winshare','Partager les données de navigation avec d\'autres fonctionnalités Windows','Désactivé : Skill ne partage rien')}${ln('spaces','Espaces de travail','Enregistrer un groupe d\'onglets')}</div>`,
+  rewards:()=>`<p class="big2">${load('points',0)} points</p><p class="mut">Tu gagnes 5 points à chaque recherche. Ces points sont pour le plaisir : ils ne s'échangent contre rien.</p>`,
+  import:()=>`<p class="mut">Dans Edge ou Chrome, exporte tes favoris en fichier HTML, puis choisis-le ici.</p><div class="chips"><input type="file" id="imp" accept=".html,.htm"></div>`,
+  prefs:()=>`<div class="box">${profils.map(p=>`<button class="line w" data-profil="${p.id}"><span>${esc(p.nom)}<small>${p.id===PID?'Profil utilisé':'Cliquer pour changer'}</small></span><b>›</b></button>`).join('')}${ln('newprof','Configurer un nouveau profil')}${ln('guest','Naviguer en tant qu\'invité')}</div>`,
+  winshare:()=>`<p class="mut">Skill ne transmet aucune donnée de navigation aux autres fonctionnalités de Windows. Il n'y a rien à désactiver.</p>`,
+  spaces:()=>`<div class="chips"><button class="btn main w" data-a="workspace">Enregistrer mes onglets</button></div><div class="box">${load('espaces',[]).map((w,i)=>`<button class="line w" data-space="${i}"><span>${esc(w.n)}<small>${w.u.length} onglet(s)</small></span><b>›</b></button>`).join('')||'<p class="mut" style="padding:14px">Aucun espace.</p>'}</div>`,
+  sync:()=>`<p class="mut">Skill n'a pas de serveur : la synchronisation entre appareils passe par un fichier de sauvegarde.</p><div class="chips"><button class="btn main w" data-a="export">Télécharger ma sauvegarde</button></div><label class="field">Restaurer une sauvegarde<input type="file" id="rest" accept=".json"></label>`,
+  mdp:()=>`<div class="box">${ln('passwords','Générateur de mot de passe')}</div><label class="field">Nom pour le remplissage<input data-val="pnom" value="${esc(cfg.pnom||'')}"></label><p class="mut">Skill n'enregistre pas les mots de passe.</p>`,
+  prive:()=>`<div class="box">${sw('nohist','Ne pas enregistrer l\'historique')}${sw('nosugg','Désactiver les suggestions en ligne')}${ln('wipe','Supprimer les données de navigation')}</div><p class="mut">Le blocage des sites pour adultes est toujours actif. Les sites suspects affichent une alerte.</p>`,
+  ia:()=>`<p class="mut">Skill n'a pas encore sa propre IA. Tu peux ouvrir un assistant existant :</p><div class="box"><button class="line w" data-new="https://claude.ai"><span>${fav('https://claude.ai','s')} Claude</span><b>›</b></button></div>`,
+  apparence:()=>`<div class="box">${sw('big','Texte plus grand')}${sw('nonews','Masquer les infos')}${sw('notiles','Masquer les raccourcis')}</div>`,
+  defaut:()=>`<p class="mut">Installe d'abord Skill (« npm run installateur »), puis choisis-le dans les applications par défaut de Windows.</p><div class="box">${ln('winapps','Ouvrir les applications par défaut de Windows')}</div>`,
+  demarrer:()=>`<div class="box">${sw('restore','Rouvrir mes onglets au démarrage')}${sw('nonews','Masquer les infos sur les nouveaux onglets')}${ln('home','Ouvrir la page d\'accueil')}</div>`,
+  langue:()=>`<div class="box"><div class="line"><span>Français<small>Seule langue disponible pour le moment</small></span></div></div>`,
+  dl:()=>`<div class="box">${ln('folder','Ouvrir le dossier Téléchargements')}${ln('downloads','Voir l\'historique des téléchargements')}</div>`,
+  access:()=>`<div class="box">${sw('big','Texte plus grand')}${sw('noanim','Réduire les animations')}</div>`,
+  systeme:()=>`<div class="box">${sw('noanim','Mode performances','Coupe les animations')}</div>`,
+  reset:()=>`<div class="box">${ln('reset','Rétablir les réglages par défaut')}</div>`,
+  ext:()=>`<div class="box">${ln('extensions','Gérer les extensions de Skill')}</div>`,
+  propos:()=>`<div class="home" style="padding:20px;background:none"><div class="logo">${LOGO}Skill</div><p class="mut">Version 1.1</p></div>`,
+  aide:()=>`<div class="box">${ln('repair','Vider le cache et redémarrer Skill')}${ln('feedback','Envoyer un commentaire','Enregistré sur cet appareil')}</div>`,
+};
+['rewards','import','prefs','winshare','spaces'].forEach(k=>A[k]=()=>sec(k));
+PAGES.settings=t=>{const k=new URLSearchParams(url(t).split('?')[1]).get('s'),s=SEC[k]?k:'profil';t.title='Paramètres';
+  const titre=MENU.find(m=>m[0]===s)?.[2]||{rewards:'Skill Rewards',import:'Importer les données',prefs:'Préférences de profil',winshare:'Partage avec Windows',spaces:'Espaces de travail'}[s];
+  t.el.innerHTML=`<div class="set"><nav><h1>Paramètres</h1>${MENU.map(([id,i,l])=>`<button class="item w ${id===s?'on':''}" data-go="skill://settings?s=${id}">${I(i)}${l}</button>`).join('')}</nav><div class="body"><h2>${titre}</h2>${SEC[s]()}</div></div>`};
+
+document.addEventListener('click',e=>{let n;
+  if(n=e.target.closest('[data-profil]'))return n.dataset.profil!==PID&&changeProfil(n.dataset.profil);
+  if(n=e.target.closest('[data-space]'))load('espaces',[])[n.dataset.space].u.forEach(u=>newTab(u,false))});
+document.addEventListener('change',async e=>{const t=e.target,d=t.dataset;
+  if(d.cfg){cfg[d.cfg]=t.checked;save('cfg',cfg);applyCfg()}
+  if(d.val){cfg[d.val]=t.value;save('cfg',cfg)}
+  if(t.id==='imp'){const doc=new DOMParser().parseFromString(await t.files[0].text(),'text/html'),l=[...doc.querySelectorAll('a[href^="http"]')].map(a=>a.href);favs=[...new Set([...favs,...l])];save('favs',favs);toast(l.length+' favoris importés')}
+  if(t.id==='rest'){try{const j=JSON.parse(await t.files[0].text()),ok=a=>Array.isArray(a);if(ok(j.favs))save('favs',j.favs.filter(u=>typeof u==='string'));if(ok(j.hist))save('hist',j.hist.filter(h=>h&&typeof h.u==='string'));location.reload()}catch{toast('Fichier non valide')}}});
+document.addEventListener('submit',e=>{if(e.target.matches('.search'))save('points',load('points',0)+5)},true);
+addEventListener('beforeunload',()=>save('onglets',tabs.filter(t=>!t.priv).map(url)));
+
+/* ---------- alerte site dangereux ---------- */
+const DANGER=/free-?robux|robux-?gratuit|free-?v-?bucks|v-?bucks-?gratuit|executor|keygen|crack(ed)?-|malware|phishing|testsafebrowsing/i;
+const ok=new Set();
+const risque=u=>{try{const x=new URL(u);if(!/^https?:$/.test(x.protocol)||ok.has(x.hostname))return'';
+  if(DANGER.test(u))return'Cette adresse ressemble à un piège (faux cadeaux, triche ou logiciel piraté), souvent utilisé pour installer des virus.';
+  if(/^[\d.]+$/.test(x.hostname))return'Ce site n\'a pas de nom, seulement une adresse numérique.';
+  if(x.hostname.includes('xn--'))return'Ce nom de site contient des caractères qui peuvent imiter un autre site.';
+  if(x.protocol==='http:')return'La connexion à ce site n\'est pas sécurisée.';return''}catch{return''}};
+function alerte(t,u,why){t.title='Attention';t.el.innerHTML=`<div class="alert"><div class="card2"><div class="shield">!</div><h1>Ce site est peut-être malveillant</h1><p>${esc(why)}</p><p class="mut">${esc(u)}</p><div class="chips"><button class="btn safe" data-bloque>Bloquer ce site</button><button class="btn" data-continue="${esc(u)}">Continuer quand même</button></div></div></div>`}
+const webSansAlerte=web;
+web=(t,u)=>{const why=risque(u);why?alerte(t,u,why):webSansAlerte(t,u)};
+document.addEventListener('click',async e=>{let n;
+  if(e.target.closest('[data-bloque]')){cur.h[cur.i]='skill://home';render(cur);paint();toast('Site bloqué')}
+  if(n=e.target.closest('[data-continue]')){const u=n.dataset.continue,h=new URL(u).hostname;ok.add(h);if(app)await require('electron').ipcRenderer.invoke('autorise',h);render(cur);paint()}});
+
+/* ---------- téléchargements en cours ---------- */
+const enCours=new Map(),dlb=document.createElement('button');
+dlb.id='dlb';dlb.className='w';dlb.dataset.a='dlpanel';dlb.hidden=true;document.body.append(dlb);
+const dlList=()=>[...enCours.values()].reverse().map(d=>`<div class="dl"><b>${esc(d.name)}</b><small>${d.state==='progressing'?'En cours de téléchargement… '+d.pct+' %':d.state==='completed'?'Terminé':'Interrompu'}</small><i><u style="width:${d.pct}%"></u></i>${d.state==='completed'?`<div class="chips"><button class="btn w" data-open="${d.id}">Ouvrir le fichier</button><button class="btn w" data-show="${d.id}">Ouvrir le dossier</button></div>`:''}</div>`).join('')||'<p class="mut dl">Aucun téléchargement.</p>';
+A.dlpanel=()=>{showPop(dlList(),'dl');pop?.classList.add('haut')};
+document.addEventListener('click',e=>{const n=e.target.closest('[data-open],[data-show]');if(n&&app)require('electron').ipcRenderer.invoke(n.dataset.open?'ouvrir':'montrer',+(n.dataset.open||n.dataset.show))});
+if(app){const{ipcRenderer}=require('electron');
+  ipcRenderer.on('dl',(_,d)=>{const neuf=!enCours.has(d.id);enCours.set(d.id,d);dlb.hidden=false;const actif=[...enCours.values()].filter(x=>x.state==='progressing');
+    dlb.innerHTML=I('down')+(actif.length?'En cours de téléchargement '+actif[0].pct+' %':'Téléchargé');
+    if(pop?.dataset.k==='dl')pop.innerHTML=dlList();else if(neuf)A.dlpanel();
+    if(d.state==='completed'){dls.unshift({u:d.url,name:d.name});save('dls',dls.slice(0,100))}});
+  ipcRenderer.on('danger',(_,{id,u})=>{const t=tabs.find(t=>{const v=$('webview',t.el);try{return v&&v.getWebContentsId()===id}catch{return false}});if(t){t.h=t.h.slice(0,t.i+1);if(url(t)!==u){t.h.push(u);t.i++}alerte(t,u,risque(u)||'Ce site a été signalé comme suspect.');paint()}})}
+/* ---------- sur le site : tout reste dans Skill, chaque site s'ouvre dans un onglet Skill ---------- */
+if(!app){
+  const goSkill=go;
+  go=(u,t=cur)=>{if(/^https?:/.test(u)&&url(t)!==u&&!BAD.test(u)&&!risque(u))return newTab(u,t.priv);goSkill(u,t)};
+  document.addEventListener('click',e=>{const n=e.target.closest('[data-continue]');if(n)window.open(n.dataset.continue,'_blank','noopener')});
+}
+applyCfg();
+
+applyExt();
+const q=new URLSearchParams(location.search).get('q');const anciens=cfg.restore&&!q?load('onglets',[]):[];
+anciens.length?anciens.forEach(u=>newTab(u,false)):newTab(q?resolve(q):'skill://home',false);
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
