@@ -193,7 +193,7 @@ body.big{zoom:1.12}body.nonews .feed,body.notiles .tiles{display:none}
 <div id="toast" role="status"></div>
 <script>
 // METS ICI ton dépôt GitHub, par exemple : 'monpseudo/skill'
-const DEPOT='';
+const DEPOT='emirsaygi27-a11y/skill';
 const $=(s,r=document)=>r.querySelector(s), app=!!(window.process&&process.versions&&process.versions.electron)||/Electron/.test(navigator.userAgent);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let PID='p1';try{PID=JSON.parse(localStorage.getItem('skill.pid'))||'p1'}catch{}
