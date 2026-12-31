@@ -1,0 +1,7 @@
+{"name":"skill","version":"1.4.0","description":"Navigateur Skill","author":"Skill","main":"main.js",
+ "scripts":{"start":"electron .","installateur":"electron-builder --win nsis --publish never"},
+ "devDependencies":{"electron":"latest","electron-builder":"latest"},
+ "build":{"appId":"fr.skill.navigateur","productName":"Skill",
+  "files":["index.html","main.js","theme.js","icon.svg","icon-512.png"],
+  "win":{"target":"nsis","icon":"icon-512.png"},
+  "nsis":{"oneClick":true,"perMachine":false,"runAfterFinish":true,"createDesktopShortcut":"always","createStartMenuShortcut":true,"shortcutName":"Skill","artifactName":"Skill-Setup.${ext}","include":"installer.nsh","installerLanguages":["fr_FR"],"language":"1036"}}}
